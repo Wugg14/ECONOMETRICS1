@@ -78,7 +78,7 @@ label variable wage "Wage Calculation"
 *************
 generate female = 0
 replace female = 1 if sex == 2
-label variable wage "Female Dummy Variable"
+label variable female "Female Dummy Variable"
 
 *************
 *** Q1 C. ***
