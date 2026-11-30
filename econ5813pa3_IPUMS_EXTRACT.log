@@ -1,0 +1,2916 @@
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  /home/mark/Desktop/Stata Projects/ECONOMETRICS1/econ5813pa3_IPUMS_EXTRACT.log
+  log type:  text
+ opened on:  13 Nov 2026, 20:20:18
+
+. set more off
+
+. set linesize 255
+
+. set varabbrev off
+
+. 
+. *************************************************
+. *** Load the ACS data (2010 - 2024) ***
+. *** ----------------------------------------- ***
+. *** Downloaded from https://usa.ipums.org/usa ***
+. *************************************************
+. clear all
+
+. use ./econ5813_acs_d1.dta
+
+. describe, short
+
+Contains data from ./econ5813_acs_d1.dta
+ Observations:    15,819,059                  
+    Variables:            44                  01 OCT 2026 19:25
+Sorted by: 
+
+. 
+. ****************************************************
+. *** Check that the data is correct ***
+. *** -------------------------------------------- ***
+. *** Modify this to be consistent with your data. ***
+. *** Add additional data integrity checks as you ***
+. *** think of them. ***
+. ****************************************************
+. * Data includes years 2010 through 2024
+. tab year, missing
+
+census year |      Freq.     Percent        Cum.
+------------+-----------------------------------
+       2010 |  1,047,221        6.62        6.62
+       2011 |  1,021,068        6.45       13.07
+       2012 |  1,029,359        6.51       19.58
+       2013 |  1,047,299        6.62       26.20
+       2014 |  1,046,851        6.62       32.82
+       2015 |  1,056,267        6.68       39.50
+       2016 |  1,061,699        6.71       46.21
+       2017 |  1,080,378        6.83       53.04
+       2018 |  1,087,020        6.87       59.91
+       2019 |  1,091,130        6.90       66.81
+       2020 |    846,175        5.35       72.16
+       2021 |  1,049,265        6.63       78.79
+       2022 |  1,110,277        7.02       85.81
+       2023 |  1,121,773        7.09       92.90
+       2024 |  1,123,277        7.10      100.00
+------------+-----------------------------------
+      Total | 15,819,059      100.00
+
+. assert inrange(year,2010,2024)==1 & r(r)==15
+
+. 
+. * Data includes individuals between the ages of 25 and 59
+. tab age, missing
+
+                                 age |      Freq.     Percent        Cum.
+-------------------------------------+-----------------------------------
+                                  25 |    405,803        2.57        2.57
+                                  26 |    409,213        2.59        5.15
+                                  27 |    417,668        2.64        7.79
+                                  28 |    425,682        2.69       10.48
+                                  29 |    427,555        2.70       13.19
+                                  30 |    449,109        2.84       16.03
+                                  31 |    434,214        2.74       18.77
+                                  32 |    440,440        2.78       21.55
+                                  33 |    436,240        2.76       24.31
+                                  34 |    436,446        2.76       27.07
+                                  35 |    443,618        2.80       29.88
+                                  36 |    432,608        2.73       32.61
+                                  37 |    430,709        2.72       35.33
+                                  38 |    434,316        2.75       38.08
+                                  39 |    433,360        2.74       40.82
+                                  40 |    456,781        2.89       43.71
+                                  41 |    435,827        2.76       46.46
+                                  42 |    442,042        2.79       49.25
+                                  43 |    441,472        2.79       52.05
+                                  44 |    441,982        2.79       54.84
+                                  45 |    457,244        2.89       57.73
+                                  46 |    451,999        2.86       60.59
+                                  47 |    459,748        2.91       63.49
+                                  48 |    466,339        2.95       66.44
+                                  49 |    473,836        3.00       69.44
+                                  50 |    501,065        3.17       72.60
+                                  51 |    484,945        3.07       75.67
+                                  52 |    493,317        3.12       78.79
+                                  53 |    494,096        3.12       81.91
+                                  54 |    493,939        3.12       85.03
+                                  55 |    494,055        3.12       88.16
+                                  56 |    479,772        3.03       91.19
+                                  57 |    475,387        3.01       94.20
+                                  58 |    466,685        2.95       97.15
+                                  59 |    451,547        2.85      100.00
+-------------------------------------+-----------------------------------
+                               Total | 15,819,059      100.00
+
+. assert inrange(age,25,59)==1
+
+. * Data includes individuals who are employed
+. tab empstat, missing
+
+ employment status |
+ [general version] |      Freq.     Percent        Cum.
+-------------------+-----------------------------------
+          employed | 15,819,059      100.00      100.00
+-------------------+-----------------------------------
+             Total | 15,819,059      100.00
+
+. assert empstat==1
+
+. 
+. ********************************************************************************
+. *** Limit sample to specific occupations                                    ***
+. *** Occupations: Logisticians, and Shipping, Receiving, and Traffic Clerks   ***
+. ********************************************************************************
+. keep if occ==0700 | occ==5610
+(15,742,379 observations deleted)
+
+. describe, short
+
+Contains data from ./econ5813_acs_d1.dta
+ Observations:        76,680                  
+    Variables:            44                  01 OCT 2026 19:25
+Sorted by: 
+     Note: Dataset has changed since last saved.
+
+. 
+. *** Female Variable ***
+. generate female = 0
+
+. replace female = 1 if sex == 2
+(26,414 real changes made)
+
+. label variable female "Female Dummy Variable"
+
+. 
+. *** Schoolyr Variable ***
+. gen float schoolyr = 0
+
+. replace schoolyr = 2.5 if educd<=17
+(1,159 real changes made)
+
+. replace schoolyr = 5.5 if educd>=20 & educd<=23
+(630 real changes made)
+
+. replace schoolyr = 7.5 if educd>=24 & educd<=26
+(557 real changes made)
+
+. replace schoolyr = 9 if educd==30
+(836 real changes made)
+
+. replace schoolyr = 10 if educd==40
+(918 real changes made)
+
+. replace schoolyr = 11 if educd==50
+(1,298 real changes made)
+
+. replace schoolyr = 12 if educd>=60 & educd<=64
+(30,911 real changes made)
+
+. replace schoolyr = 13 if educd>=65 & educd<=71
+(19,436 real changes made)
+
+. replace schoolyr = 14 if educd>=80 & educd<=90
+(7,026 real changes made)
+
+. replace schoolyr = 16 if educd>=100 & educd<=101
+(11,096 real changes made)
+
+. replace schoolyr = 18 if educd>=110 & educd<=115
+(2,703 real changes made)
+
+. replace schoolyr = 20 if educd==116
+(110 real changes made)
+
+. 
+. label variable schoolyr "School Year"
+
+. tab schoolyr
+
+School Year |      Freq.     Percent        Cum.
+------------+-----------------------------------
+        2.5 |      1,159        1.51        1.51
+        5.5 |        630        0.82        2.33
+        7.5 |        557        0.73        3.06
+          9 |        836        1.09        4.15
+         10 |        918        1.20        5.35
+         11 |      1,298        1.69        7.04
+         12 |     30,911       40.31       47.35
+         13 |     19,436       25.35       72.70
+         14 |      7,026        9.16       81.86
+         16 |     11,096       14.47       96.33
+         18 |      2,703        3.53       99.86
+         20 |        110        0.14      100.00
+------------+-----------------------------------
+      Total |     76,680      100.00
+
+. assert inrange(schoolyr,2.5,20)==1 & r(r)==12
+
+. 
+. *** Wage Variable ***
+. *** Recreate Weeks Worked for this Calculation***
+. generate weeksworked = .
+(76,680 missing values generated)
+
+. replace weeksworked = 7 if wkswork2==1
+(1,492 real changes made)
+
+. replace weeksworked = 20 if wkswork2==2
+(1,351 real changes made)
+
+. replace weeksworked = 33 if wkswork2==3
+(1,768 real changes made)
+
+. replace weeksworked = 43.5 if wkswork2==4
+(2,244 real changes made)
+
+. replace weeksworked = 48.5 if wkswork2==5
+(1,047 real changes made)
+
+. replace weeksworked = 51 if wkswork2==6
+(68,778 real changes made)
+
+. label variable weeksworked "Weeks worked"
+
+. tab weeksworked, missing
+
+      Weeks |
+     worked |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          7 |      1,492        1.95        1.95
+         20 |      1,351        1.76        3.71
+         33 |      1,768        2.31        6.01
+       43.5 |      2,244        2.93        8.94
+       48.5 |      1,047        1.37       10.31
+         51 |     68,778       89.69      100.00
+------------+-----------------------------------
+      Total |     76,680      100.00
+
+. assert inlist(weeksworked,7,20,33,43.5,48.5,51)==1 & r(r)==6
+
+. 
+. generate wage = 0
+
+. replace wage = incwage / (uhrswork * weeksworked)
+(76,167 real changes made)
+
+. label variable wage "Wage Calculation"
+
+. 
+. *** Education Category Vars ***
+. **all vals below HS diplomas**
+. gen byte elem = ((educd <= 61) | missing(educd))
+
+. ** all vals with dimplomas or ged and some college**
+. gen byte hs = inrange(educd,63,71 )
+
+. ** bachelors and associates**
+. gen byte college = (educd == 81 | educd == 101)
+
+. ** masters and include other professional degrees**
+. gen byte ma = (educd == 114 | educd == 115)
+
+. gen byte phd = (educd == 116)
+
+. 
+. **assert check dummy vars**
+. assert elem+hs+college+ma+phd==1
+
+. gen byte educ_cat5 = 0
+
+. replace educ_cat5 = 1 if elem==1
+(7,172 real changes made)
+
+. replace educ_cat5 = 2 if hs==1
+(48,573 real changes made)
+
+. replace educ_cat5 = 3 if college==1
+(18,122 real changes made)
+
+. replace educ_cat5 = 4 if ma==1
+(2,703 real changes made)
+
+. replace educ_cat5 = 5 if phd==1
+(110 real changes made)
+
+. label variable educ_cat5 "Education Category"
+
+. #delimit ;
+delimiter now ;
+. label define educ_cat5_lbl
+> 0 "ERROR!"
+> 1 "Elemtary School"
+> 2 "High School"
+> 3 "College"
+> 4 "Masters Degree/Professional Degree"
+> 5 "PhD";
+
+. #delimit cr
+delimiter now cr
+. label values educ_cat5 educ_cat5_lbl
+
+. tab educ_cat5, missing
+
+                Education Category |      Freq.     Percent        Cum.
+-----------------------------------+-----------------------------------
+                   Elemtary School |      7,172        9.35        9.35
+                       High School |     48,573       63.35       72.70
+                           College |     18,122       23.63       96.33
+Masters Degree/Professional Degree |      2,703        3.53       99.86
+                               PhD |        110        0.14      100.00
+-----------------------------------+-----------------------------------
+                             Total |     76,680      100.00
+
+. assert inlist(educ_cat5,1,2,3,4,5)==1 & r(r)==5
+
+. 
+. *** Race Vars ***
+. gen byte hisp = (hispand>=100 & hispand<=499)
+
+. label variable hisp "Hispanic"
+
+. **missing codes in the white range I've corrected here**
+. gen byte white = inrange(raced, 100, 199) & hisp==0
+
+. **missing codes in the black range for educd I've corrected**
+. gen byte black = inrange(raced, 200, 299) & hisp==0
+
+. gen byte indian = inrange(raced,300,399)==1 & hisp==0
+
+. gen byte asian = inrange(raced,400,699)==1 & hisp==0
+
+. gen byte other_race = inrange(raced,700,996) & hisp==0
+
+. label variable white "White"
+
+. label variable black "Black"
+
+. label variable indian "Indian"
+
+. label variable asian "Asian"
+
+. label variable other_race "Other Race"
+
+. **this assertion kept failing, I've corrected the ranges from the provided code**
+. assert white+hisp+black+asian+indian+other_race==1
+
+. gen byte race_cat6 = 0
+
+. replace race_cat6 = 1 if white==1
+(46,734 real changes made)
+
+. replace race_cat6 = 2 if hisp==1
+(15,178 real changes made)
+
+. replace race_cat6 = 3 if black==1
+(8,676 real changes made)
+
+. replace race_cat6 = 4 if asian==1
+(3,649 real changes made)
+
+. replace race_cat6 = 5 if indian==1
+(425 real changes made)
+
+. replace race_cat6 = 6 if other_race==1
+(2,018 real changes made)
+
+. label variable race_cat6 "Race Category (race is non-Hispanic)"
+
+. #delimit ;
+delimiter now ;
+. label define race_cat6_lbl
+> 0 "ERROR!"
+> 1 "White"
+> 2 "Hispanic"
+> 3 "Black"
+> 4 "Asian"
+> 5 "Indian"
+> 6 "Other race";
+
+. #delimit cr
+delimiter now cr
+. label values race_cat6 race_cat6_lbl
+
+. tab race_cat6, missing
+
+       Race |
+   Category |
+   (race is |
+non-Hispani |
+         c) |      Freq.     Percent        Cum.
+------------+-----------------------------------
+      White |     46,734       60.95       60.95
+   Hispanic |     15,178       19.79       80.74
+      Black |      8,676       11.31       92.06
+      Asian |      3,649        4.76       96.81
+     Indian |        425        0.55       97.37
+ Other race |      2,018        2.63      100.00
+------------+-----------------------------------
+      Total |     76,680      100.00
+
+. assert inlist(race_cat6,1,2,3,4,5,6)==1 & r(r)==6
+
+. 
+. *** Limit to 26+ weeks worked and 20-60 usual hours per week ***
+. keep if wkswork2 >= 3 & !missing(wkswork2)
+(2,843 observations deleted)
+
+. keep if inrange(uhrswork, 20, 60)
+(2,180 observations deleted)
+
+. 
+. *** tabulate classwkrd ***
+. tab classwkrd
+
+      class of worker [detailed |
+                       version] |      Freq.     Percent        Cum.
+--------------------------------+-----------------------------------
+self-employed, not incorporated |        452        0.63        0.63
+    self-employed, incorporated |        536        0.75        1.38
+           wage/salary, private |     63,427       88.51       89.89
+      wage/salary at non-profit |      1,796        2.51       92.40
+          federal govt employee |      4,408        6.15       98.55
+            state govt employee |        456        0.64       99.19
+            local govt employee |        536        0.75       99.94
+           unpaid family worker |         46        0.06      100.00
+--------------------------------+-----------------------------------
+                          Total |     71,657      100.00
+
+. *** Limit sample to wage and salary workers, exclude self-employed and unpaid family workers ***
+. *** keep private (22, 23) and government (25, 27, 28) ***
+. keep if inlist(classwkrd, 22, 23, 25, 27, 28)
+(1,034 observations deleted)
+
+. 
+. *** summarize vars and look for outliers using 'detail' ***
+. summarize wage incwage uhrswork weeksworked, detail
+
+                      Wage Calculation
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%     4.084967       .0784314
+ 5%     7.692307       .1350763
+10%     9.803922       .5882353       Obs              70,623
+25%      12.7451       .8658009       Sum of wgt.      70,623
+
+50%     17.15686                      Mean           19.96885
+                        Largest       Std. dev.      14.23465
+75%     23.36135       351.4329
+90%     32.54902       366.6667       Variance       202.6252
+95%     40.84967        372.549       Skewness       7.119547
+99%     64.70588       388.8889       Kurtosis       106.3181
+
+                   wage and salary income
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%         6500            180
+ 5%        13700            310
+10%        18000           1000       Obs              70,623
+25%        25000           1000       Sum of wgt.      70,623
+
+50%        35000                      Mean           41789.83
+                        Largest       Std. dev.      31532.76
+75%        50000         684000
+90%        70000         710000       Variance       9.94e+08
+95%        90000         748000       Skewness        6.64141
+99%       140000         760000       Kurtosis       90.82745
+
+                 usual hours worked per week
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%           20             20
+ 5%           30             20
+10%           38             20       Obs              70,623
+25%           40             20       Sum of wgt.      70,623
+
+50%           40                      Mean           41.07298
+                        Largest       Std. dev.      5.949099
+75%           40             60
+90%           50             60       Variance       35.39177
+95%           50             60       Skewness       .1834449
+99%           60             60       Kurtosis       6.606846
+
+                        Weeks worked
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%           33             33
+ 5%         43.5             33
+10%           51             33       Obs              70,623
+25%           51             33       Sum of wgt.      70,623
+
+50%           51                      Mean           50.33704
+                        Largest       Std. dev.      2.942051
+75%           51             51
+90%           51             51       Variance       8.655665
+95%           51             51       Skewness      -5.010459
+99%           51             51       Kurtosis       28.26341
+
+. 
+. 
+. *** lets drop some outliers now ***
+. *** wages of less than $5 per hour and more than $200 per hour help reduce the skewdness ***
+. count
+  70,623
+
+. keep if wage >= 5 & wage <= 250
+(1,186 observations deleted)
+
+. count
+  69,437
+
+. *** only drops 1186 observations of our 70k***
+. sum wage, detail
+
+                      Wage Calculation
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%     6.060606              5
+ 5%     8.333333              5
+10%     9.803922              5       Obs              69,437
+25%      12.9902              5       Sum of wgt.      69,437
+
+50%     17.15686                      Mean           20.15136
+                        Largest       Std. dev.      13.21386
+75%     23.52941       246.5686
+90%     32.67974       247.0588       Variance       174.6061
+95%     41.17647        247.451       Skewness       5.561052
+99%     64.21568       249.4118       Kurtosis       65.48584
+
+. 
+. *** skewdness of other vars looks much smaller ***
+. *** we already pruned uhrswork and weeksworked ***
+. 
+. ******************
+. *** Question 1 ***
+. ******************
+. *** Check years ***
+. assert inrange(year, 2010, 2024)==1
+
+. 
+. *** Check age ***
+. assert inrange(age, 25, 59)==1
+
+. 
+. *** Check Gender ***
+. assert inlist(female, 0, 1)==1
+
+. 
+. *** Check weeks worked ***
+. assert weeksworked >= 33
+
+. 
+. *** Check usual hours per week ***
+. assert inrange(uhrswork, 20, 60)==1
+
+. 
+. *** Check class of worker (wage and salary workers only) ***
+. assert inlist(classwkrd, 22, 23, 25, 27, 28)==1
+
+. 
+. *** Check race_cat6 ***
+. tab race_cat6, missing
+
+       Race |
+   Category |
+   (race is |
+non-Hispani |
+         c) |      Freq.     Percent        Cum.
+------------+-----------------------------------
+      White |     42,816       61.66       61.66
+   Hispanic |     13,667       19.68       81.34
+      Black |      7,593       10.94       92.28
+      Asian |      3,191        4.60       96.87
+     Indian |        375        0.54       97.41
+ Other race |      1,795        2.59      100.00
+------------+-----------------------------------
+      Total |     69,437      100.00
+
+. assert inlist(race_cat6, 1, 2, 3, 4, 5, 6)==1 & r(r)==6
+
+. 
+. ******************
+. *** Question 2 ***
+. ******************
+. *** Check statfip, should be exactly 51 codes***
+. tab statefip, missing
+
+                      state (fips code) |      Freq.     Percent        Cum.
+----------------------------------------+-----------------------------------
+                                alabama |      1,151        1.66        1.66
+                                 alaska |         86        0.12        1.78
+                                arizona |      1,154        1.66        3.44
+                               arkansas |        626        0.90        4.34
+                             california |      8,593       12.38       16.72
+                               colorado |        875        1.26       17.98
+                            connecticut |        685        0.99       18.97
+                               delaware |        180        0.26       19.23
+                   district of columbia |         61        0.09       19.31
+                                florida |      3,347        4.82       24.13
+                                georgia |      2,488        3.58       27.72
+                                 hawaii |        197        0.28       28.00
+                                  idaho |        240        0.35       28.35
+                               illinois |      3,298        4.75       33.10
+                                indiana |      2,216        3.19       36.29
+                                   iowa |        870        1.25       37.54
+                                 kansas |        616        0.89       38.43
+                               kentucky |      1,121        1.61       40.04
+                              louisiana |        579        0.83       40.88
+                                  maine |        229        0.33       41.21
+                               maryland |      1,051        1.51       42.72
+                          massachusetts |      1,416        2.04       44.76
+                               michigan |      2,647        3.81       48.57
+                              minnesota |      1,289        1.86       50.43
+                            mississippi |        590        0.85       51.28
+                               missouri |      1,338        1.93       53.20
+                                montana |         85        0.12       53.33
+                               nebraska |        389        0.56       53.89
+                                 nevada |        581        0.84       54.72
+                          new hampshire |        332        0.48       55.20
+                             new jersey |      1,855        2.67       57.87
+                             new mexico |        208        0.30       58.17
+                               new york |      2,754        3.97       62.14
+                         north carolina |      2,386        3.44       65.57
+                           north dakota |        118        0.17       65.74
+                                   ohio |      3,521        5.07       70.82
+                               oklahoma |        762        1.10       71.91
+                                 oregon |        846        1.22       73.13
+                           pennsylvania |      3,255        4.69       77.82
+                           rhode island |        276        0.40       78.22
+                         south carolina |      1,265        1.82       80.04
+                           south dakota |        154        0.22       80.26
+                              tennessee |      1,883        2.71       82.97
+                                  texas |      5,405        7.78       90.76
+                                   utah |        728        1.05       91.80
+                                vermont |        121        0.17       91.98
+                               virginia |      1,838        2.65       94.63
+                             washington |      1,502        2.16       96.79
+                          west virginia |        240        0.35       97.13
+                              wisconsin |      1,928        2.78       99.91
+                                wyoming |         62        0.09      100.00
+----------------------------------------+-----------------------------------
+                                  Total |     69,437      100.00
+
+. assert inrange(statefip, 1, 56)==1 & r(r)==51
+
+. 
+. ******************
+. *** Question 3 ***
+. ******************
+. tabulate statefip year, missing
+
+                      |                                                                             census year
+    state (fips code) |      2010       2011       2012       2013       2014       2015       2016       2017       2018       2019       2020       2021       2022       2023       2024 |     Total
+----------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------
+              alabama |        75         66         67         93         77         91         79         76         70         87         66         67         79         85         73 |     1,151 
+               alaska |         5          6          3          7          9          4          3          5          5         11          3          4          8          5          8 |        86 
+              arizona |        69         76         55         65         82         66         73         77         68         86         60         84        100        100         93 |     1,154 
+             arkansas |        36         53         34         51         40         36         55         35         50         31         31         40         52         56         26 |       626 
+           california |       529        595        579        575        558        605        568        608        574        613        507        598        617        549        518 |     8,593 
+             colorado |        61         39         68         55         53         64         43         60         71         77         36         73         64         52         59 |       875 
+          connecticut |        53         44         37         55         46         48         44         49         48         40         44         42         54         50         31 |       685 
+             delaware |         8         10         19         18         19          7          7          8         12         16         10          5         18         10         13 |       180 
+ district of columbia |         3          6          5          3          3          6          2          5          7          6          2          4          4          1          4 |        61 
+              florida |       194        225        207        220        232        210        244        218        224        241        150        218        250        248        266 |     3,347 
+              georgia |       161        145        156        160        159        153        165        187        181        172         96        189        194        184        186 |     2,488 
+               hawaii |        19         17         15         12         12         14          8         16          7         19          7         15         11         13         12 |       197 
+                idaho |        12         14         13         13         15         12         13         21         21         15          8         16         24         22         21 |       240 
+             illinois |       180        232        196        226        230        229        239        208        237        227        187        234        222        238        213 |     3,298 
+              indiana |       147        148        127        153        156        166        157        137        151        175         94        159        153        134        159 |     2,216 
+                 iowa |        56         56         51         61         57         50         48         54         75         70         67         62         48         57         58 |       870 
+               kansas |        52         46         42         32         46         32         43         42         31         43         43         36         42         45         41 |       616 
+             kentucky |        77         61         65         76         80         77         82         83         62         71         66         81         87         78         75 |     1,121 
+            louisiana |        46         45         42         43         42         61         37         27         49         29         19         36         38         37         28 |       579 
+                maine |        11         19         18         11         11         20         14         12         14         18         17         22         20         10         12 |       229 
+             maryland |        78         85         58         63         63         70         74         91         76         66         41         73         74         66         73 |     1,051 
+        massachusetts |       104         92         95        101         91        107         85         82         91        102         72         73        111        106        104 |     1,416 
+             michigan |       158        172        184        170        196        171        181        187        190        165        178        157        192        151        195 |     2,647 
+            minnesota |        84         93         77         80        103         80         96         94         81         87         79         72         80         95         88 |     1,289 
+          mississippi |        38         52         39         31         46         37         39         32         37         50         28         29         44         52         36 |       590 
+             missouri |        90         70         68         87         89         91        109         91         87         88         67        103        100        109         89 |     1,338 
+              montana |         6          5          7          5          5          6          5          5          9          5          5          1          9          8          4 |        85 
+             nebraska |        22         22         29         29         30         33         28         22         32         25         20         22         26         33         16 |       389 
+               nevada |        34         29         34         25         40         36         33         39         44         47         25         41         55         41         58 |       581 
+        new hampshire |        25         29         19         21         24         25         32         16         19         25         21         20         16         25         15 |       332 
+           new jersey |       104        114        126        112        117        135        127        143        137        118         84        128        118        150        142 |     1,855 
+           new mexico |        12         16         21          9         19         14          9         10          9         15          9         16          9         19         21 |       208 
+             new york |       186        182        184        213        196        218        201        188        192        166        138        170        181        175        164 |     2,754 
+       north carolina |       157        136        166        161        167        171        162        153        167        154        103        167        186        153        183 |     2,386 
+         north dakota |        10          7          6         10         10          9          6          4         10          9          6          8          5         12          6 |       118 
+                 ohio |       249        222        217        241        230        257        243        231        272        232        188        243        236        235        225 |     3,521 
+             oklahoma |        49         55         47         34         39         42         56         44         58         55         48         55         58         76         46 |       762 
+               oregon |        57         45         38         56         59         53         60         62         78         63         45         54         69         50         57 |       846 
+         pennsylvania |       208        198        247        226        248        205        227        221        219        219        195        205        212        212        213 |     3,255 
+         rhode island |        16         22         18         26         27         16         19         15         20         21         13         10         22         14         17 |       276 
+       south carolina |        87         93         80         96         88         77         89         67         83         84         67         73         97         97         87 |     1,265 
+         south dakota |         7         13          6         11         12         11         11          8          9         11         11          4         12          8         20 |       154 
+            tennessee |       135        100        111        117        104        153        110        140        141        145        105        103        145        127        147 |     1,883 
+                texas |       331        305        323        425        337        347        388        387        358        392        253        344        399        399        417 |     5,405 
+                 utah |        29         52         40         30         53         46         50         55         48         50         52         41         76         56         50 |       728 
+              vermont |         9          9         18          8          9         12          9          6          3          4         10          4         10          4          6 |       121 
+             virginia |       118        125        122        136        117        120        135        130        117        112         90        132        125        152        107 |     1,838 
+           washington |       104         80         81         78        104         99        113        120         95        104        109         90        115        116         94 |     1,502 
+        west virginia |        16         18         18         12         15         13         13         18         11         15         13         18         20         25         15 |       240 
+            wisconsin |       130        128        141        149        136        149        134        105        148        116        127        114        133        124         94 |     1,928 
+              wyoming |         3          2          3          6          3          4          3          4          9          2          5          5          2          4          7 |        62 
+----------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------
+                Total |     4,450      4,474      4,422      4,697      4,704      4,758      4,771      4,698      4,807      4,794      3,720      4,560      5,022      4,868      4,692 |    69,437 
+
+. 
+. *** sample code ***
+. *** save temporarily ***
+. preserve
+
+. *** helper var ***
+. gen samplesize = 1
+
+. tabulate statefip year, missing
+
+                      |                                                                             census year
+    state (fips code) |      2010       2011       2012       2013       2014       2015       2016       2017       2018       2019       2020       2021       2022       2023       2024 |     Total
+----------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------
+              alabama |        75         66         67         93         77         91         79         76         70         87         66         67         79         85         73 |     1,151 
+               alaska |         5          6          3          7          9          4          3          5          5         11          3          4          8          5          8 |        86 
+              arizona |        69         76         55         65         82         66         73         77         68         86         60         84        100        100         93 |     1,154 
+             arkansas |        36         53         34         51         40         36         55         35         50         31         31         40         52         56         26 |       626 
+           california |       529        595        579        575        558        605        568        608        574        613        507        598        617        549        518 |     8,593 
+             colorado |        61         39         68         55         53         64         43         60         71         77         36         73         64         52         59 |       875 
+          connecticut |        53         44         37         55         46         48         44         49         48         40         44         42         54         50         31 |       685 
+             delaware |         8         10         19         18         19          7          7          8         12         16         10          5         18         10         13 |       180 
+ district of columbia |         3          6          5          3          3          6          2          5          7          6          2          4          4          1          4 |        61 
+              florida |       194        225        207        220        232        210        244        218        224        241        150        218        250        248        266 |     3,347 
+              georgia |       161        145        156        160        159        153        165        187        181        172         96        189        194        184        186 |     2,488 
+               hawaii |        19         17         15         12         12         14          8         16          7         19          7         15         11         13         12 |       197 
+                idaho |        12         14         13         13         15         12         13         21         21         15          8         16         24         22         21 |       240 
+             illinois |       180        232        196        226        230        229        239        208        237        227        187        234        222        238        213 |     3,298 
+              indiana |       147        148        127        153        156        166        157        137        151        175         94        159        153        134        159 |     2,216 
+                 iowa |        56         56         51         61         57         50         48         54         75         70         67         62         48         57         58 |       870 
+               kansas |        52         46         42         32         46         32         43         42         31         43         43         36         42         45         41 |       616 
+             kentucky |        77         61         65         76         80         77         82         83         62         71         66         81         87         78         75 |     1,121 
+            louisiana |        46         45         42         43         42         61         37         27         49         29         19         36         38         37         28 |       579 
+                maine |        11         19         18         11         11         20         14         12         14         18         17         22         20         10         12 |       229 
+             maryland |        78         85         58         63         63         70         74         91         76         66         41         73         74         66         73 |     1,051 
+        massachusetts |       104         92         95        101         91        107         85         82         91        102         72         73        111        106        104 |     1,416 
+             michigan |       158        172        184        170        196        171        181        187        190        165        178        157        192        151        195 |     2,647 
+            minnesota |        84         93         77         80        103         80         96         94         81         87         79         72         80         95         88 |     1,289 
+          mississippi |        38         52         39         31         46         37         39         32         37         50         28         29         44         52         36 |       590 
+             missouri |        90         70         68         87         89         91        109         91         87         88         67        103        100        109         89 |     1,338 
+              montana |         6          5          7          5          5          6          5          5          9          5          5          1          9          8          4 |        85 
+             nebraska |        22         22         29         29         30         33         28         22         32         25         20         22         26         33         16 |       389 
+               nevada |        34         29         34         25         40         36         33         39         44         47         25         41         55         41         58 |       581 
+        new hampshire |        25         29         19         21         24         25         32         16         19         25         21         20         16         25         15 |       332 
+           new jersey |       104        114        126        112        117        135        127        143        137        118         84        128        118        150        142 |     1,855 
+           new mexico |        12         16         21          9         19         14          9         10          9         15          9         16          9         19         21 |       208 
+             new york |       186        182        184        213        196        218        201        188        192        166        138        170        181        175        164 |     2,754 
+       north carolina |       157        136        166        161        167        171        162        153        167        154        103        167        186        153        183 |     2,386 
+         north dakota |        10          7          6         10         10          9          6          4         10          9          6          8          5         12          6 |       118 
+                 ohio |       249        222        217        241        230        257        243        231        272        232        188        243        236        235        225 |     3,521 
+             oklahoma |        49         55         47         34         39         42         56         44         58         55         48         55         58         76         46 |       762 
+               oregon |        57         45         38         56         59         53         60         62         78         63         45         54         69         50         57 |       846 
+         pennsylvania |       208        198        247        226        248        205        227        221        219        219        195        205        212        212        213 |     3,255 
+         rhode island |        16         22         18         26         27         16         19         15         20         21         13         10         22         14         17 |       276 
+       south carolina |        87         93         80         96         88         77         89         67         83         84         67         73         97         97         87 |     1,265 
+         south dakota |         7         13          6         11         12         11         11          8          9         11         11          4         12          8         20 |       154 
+            tennessee |       135        100        111        117        104        153        110        140        141        145        105        103        145        127        147 |     1,883 
+                texas |       331        305        323        425        337        347        388        387        358        392        253        344        399        399        417 |     5,405 
+                 utah |        29         52         40         30         53         46         50         55         48         50         52         41         76         56         50 |       728 
+              vermont |         9          9         18          8          9         12          9          6          3          4         10          4         10          4          6 |       121 
+             virginia |       118        125        122        136        117        120        135        130        117        112         90        132        125        152        107 |     1,838 
+           washington |       104         80         81         78        104         99        113        120         95        104        109         90        115        116         94 |     1,502 
+        west virginia |        16         18         18         12         15         13         13         18         11         15         13         18         20         25         15 |       240 
+            wisconsin |       130        128        141        149        136        149        134        105        148        116        127        114        133        124         94 |     1,928 
+              wyoming |         3          2          3          6          3          4          3          4          9          2          5          5          2          4          7 |        62 
+----------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------
+                Total |     4,450      4,474      4,422      4,697      4,704      4,758      4,771      4,698      4,807      4,794      3,720      4,560      5,022      4,868      4,692 |    69,437 
+
+. *** aggregates to unique state-year combo ***
+. collapse (count) samplesize (mean) age, by(statefip year)
+
+. *** stat panel data ***
+. tsset statefip year
+
+Panel variable: statefip (strongly balanced)
+ Time variable: year, 2010 to 2024
+         Delta: 1 unit
+
+. *** assert no gaps ***
+. assert r(gaps) == 0
+
+. *** reset panel data ***
+. restore
+
+. 
+. *** same thing but now we're gonna make a missing cell ***
+. preserve
+
+. drop if statefip==8 & year==2012
+(68 observations deleted)
+
+. tabulate statefip year, missing
+
+                      |                                                                             census year
+    state (fips code) |      2010       2011       2012       2013       2014       2015       2016       2017       2018       2019       2020       2021       2022       2023       2024 |     Total
+----------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------
+              alabama |        75         66         67         93         77         91         79         76         70         87         66         67         79         85         73 |     1,151 
+               alaska |         5          6          3          7          9          4          3          5          5         11          3          4          8          5          8 |        86 
+              arizona |        69         76         55         65         82         66         73         77         68         86         60         84        100        100         93 |     1,154 
+             arkansas |        36         53         34         51         40         36         55         35         50         31         31         40         52         56         26 |       626 
+           california |       529        595        579        575        558        605        568        608        574        613        507        598        617        549        518 |     8,593 
+             colorado |        61         39          0         55         53         64         43         60         71         77         36         73         64         52         59 |       807 
+          connecticut |        53         44         37         55         46         48         44         49         48         40         44         42         54         50         31 |       685 
+             delaware |         8         10         19         18         19          7          7          8         12         16         10          5         18         10         13 |       180 
+ district of columbia |         3          6          5          3          3          6          2          5          7          6          2          4          4          1          4 |        61 
+              florida |       194        225        207        220        232        210        244        218        224        241        150        218        250        248        266 |     3,347 
+              georgia |       161        145        156        160        159        153        165        187        181        172         96        189        194        184        186 |     2,488 
+               hawaii |        19         17         15         12         12         14          8         16          7         19          7         15         11         13         12 |       197 
+                idaho |        12         14         13         13         15         12         13         21         21         15          8         16         24         22         21 |       240 
+             illinois |       180        232        196        226        230        229        239        208        237        227        187        234        222        238        213 |     3,298 
+              indiana |       147        148        127        153        156        166        157        137        151        175         94        159        153        134        159 |     2,216 
+                 iowa |        56         56         51         61         57         50         48         54         75         70         67         62         48         57         58 |       870 
+               kansas |        52         46         42         32         46         32         43         42         31         43         43         36         42         45         41 |       616 
+             kentucky |        77         61         65         76         80         77         82         83         62         71         66         81         87         78         75 |     1,121 
+            louisiana |        46         45         42         43         42         61         37         27         49         29         19         36         38         37         28 |       579 
+                maine |        11         19         18         11         11         20         14         12         14         18         17         22         20         10         12 |       229 
+             maryland |        78         85         58         63         63         70         74         91         76         66         41         73         74         66         73 |     1,051 
+        massachusetts |       104         92         95        101         91        107         85         82         91        102         72         73        111        106        104 |     1,416 
+             michigan |       158        172        184        170        196        171        181        187        190        165        178        157        192        151        195 |     2,647 
+            minnesota |        84         93         77         80        103         80         96         94         81         87         79         72         80         95         88 |     1,289 
+          mississippi |        38         52         39         31         46         37         39         32         37         50         28         29         44         52         36 |       590 
+             missouri |        90         70         68         87         89         91        109         91         87         88         67        103        100        109         89 |     1,338 
+              montana |         6          5          7          5          5          6          5          5          9          5          5          1          9          8          4 |        85 
+             nebraska |        22         22         29         29         30         33         28         22         32         25         20         22         26         33         16 |       389 
+               nevada |        34         29         34         25         40         36         33         39         44         47         25         41         55         41         58 |       581 
+        new hampshire |        25         29         19         21         24         25         32         16         19         25         21         20         16         25         15 |       332 
+           new jersey |       104        114        126        112        117        135        127        143        137        118         84        128        118        150        142 |     1,855 
+           new mexico |        12         16         21          9         19         14          9         10          9         15          9         16          9         19         21 |       208 
+             new york |       186        182        184        213        196        218        201        188        192        166        138        170        181        175        164 |     2,754 
+       north carolina |       157        136        166        161        167        171        162        153        167        154        103        167        186        153        183 |     2,386 
+         north dakota |        10          7          6         10         10          9          6          4         10          9          6          8          5         12          6 |       118 
+                 ohio |       249        222        217        241        230        257        243        231        272        232        188        243        236        235        225 |     3,521 
+             oklahoma |        49         55         47         34         39         42         56         44         58         55         48         55         58         76         46 |       762 
+               oregon |        57         45         38         56         59         53         60         62         78         63         45         54         69         50         57 |       846 
+         pennsylvania |       208        198        247        226        248        205        227        221        219        219        195        205        212        212        213 |     3,255 
+         rhode island |        16         22         18         26         27         16         19         15         20         21         13         10         22         14         17 |       276 
+       south carolina |        87         93         80         96         88         77         89         67         83         84         67         73         97         97         87 |     1,265 
+         south dakota |         7         13          6         11         12         11         11          8          9         11         11          4         12          8         20 |       154 
+            tennessee |       135        100        111        117        104        153        110        140        141        145        105        103        145        127        147 |     1,883 
+                texas |       331        305        323        425        337        347        388        387        358        392        253        344        399        399        417 |     5,405 
+                 utah |        29         52         40         30         53         46         50         55         48         50         52         41         76         56         50 |       728 
+              vermont |         9          9         18          8          9         12          9          6          3          4         10          4         10          4          6 |       121 
+             virginia |       118        125        122        136        117        120        135        130        117        112         90        132        125        152        107 |     1,838 
+           washington |       104         80         81         78        104         99        113        120         95        104        109         90        115        116         94 |     1,502 
+        west virginia |        16         18         18         12         15         13         13         18         11         15         13         18         20         25         15 |       240 
+            wisconsin |       130        128        141        149        136        149        134        105        148        116        127        114        133        124         94 |     1,928 
+              wyoming |         3          2          3          6          3          4          3          4          9          2          5          5          2          4          7 |        62 
+----------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------
+                Total |     4,450      4,474      4,354      4,697      4,704      4,758      4,771      4,698      4,807      4,794      3,720      4,560      5,022      4,868      4,692 |    69,369 
+
+. gen samplesize = 1
+
+. collapse (count) samplesize (mean) age, by(statefip year)
+
+. tsset statefip year
+
+Panel variable: statefip (unbalanced)
+ Time variable: year, 2010 to 2024, but with a gap
+         Delta: 1 unit
+
+. *** assert 1 gap ***
+. assert r(gaps) == 1
+
+. restore
+
+. 
+. ******************
+. *** Question 4 ***
+. ******************
+. *** drop to 25-30 ***
+. tab age, missing
+
+                                 age |      Freq.     Percent        Cum.
+-------------------------------------+-----------------------------------
+                                  25 |      1,959        2.82        2.82
+                                  26 |      2,017        2.90        5.73
+                                  27 |      2,022        2.91        8.64
+                                  28 |      2,069        2.98       11.62
+                                  29 |      2,003        2.88       14.50
+                                  30 |      2,033        2.93       17.43
+                                  31 |      1,949        2.81       20.24
+                                  32 |      1,939        2.79       23.03
+                                  33 |      1,891        2.72       25.75
+                                  34 |      1,906        2.74       28.50
+                                  35 |      1,926        2.77       31.27
+                                  36 |      1,831        2.64       33.91
+                                  37 |      1,862        2.68       36.59
+                                  38 |      1,832        2.64       39.23
+                                  39 |      1,804        2.60       41.83
+                                  40 |      1,849        2.66       44.49
+                                  41 |      1,696        2.44       46.93
+                                  42 |      1,766        2.54       49.48
+                                  43 |      1,865        2.69       52.16
+                                  44 |      1,861        2.68       54.84
+                                  45 |      1,964        2.83       57.67
+                                  46 |      1,932        2.78       60.45
+                                  47 |      1,954        2.81       63.27
+                                  48 |      1,968        2.83       66.10
+                                  49 |      2,077        2.99       69.09
+                                  50 |      2,215        3.19       72.28
+                                  51 |      2,100        3.02       75.31
+                                  52 |      2,147        3.09       78.40
+                                  53 |      2,228        3.21       81.61
+                                  54 |      2,222        3.20       84.81
+                                  55 |      2,172        3.13       87.93
+                                  56 |      2,174        3.13       91.07
+                                  57 |      2,117        3.05       94.11
+                                  58 |      2,104        3.03       97.14
+                                  59 |      1,983        2.86      100.00
+-------------------------------------+-----------------------------------
+                               Total |     69,437      100.00
+
+. keep if inrange(age, 25, 30)
+(57,334 observations deleted)
+
+. assert inrange(age,25,30)==1
+
+. 
+. *** new year16 var for year observation was 16 ***
+. *** lets take the observation year and subtract age and then add 16 ***
+. gen year16 = (year - age + 16)
+
+. label variable year16 "Year observation was 16"
+
+. 
+. *** since 2024 was the last year, and 2010 was the first  ***
+. *** and we've cut down to 25 and 30 year old observations ***
+. *** the oldest 16 year old observations would be 2010-30+16 = 1996 ***
+. *** the youngest 16 year old observations would be 2024-25+16 = 2015 ***
+. tab year16, missing
+
+       Year |
+observation |
+     was 16 |      Freq.     Percent        Cum.
+------------+-----------------------------------
+       1996 |        118        0.97        0.97
+       1997 |        244        2.02        2.99
+       1998 |        355        2.93        5.92
+       1999 |        498        4.11       10.04
+       2000 |        655        5.41       15.45
+       2001 |        738        6.10       21.55
+       2002 |        705        5.83       27.37
+       2003 |        754        6.23       33.60
+       2004 |        794        6.56       40.16
+       2005 |        825        6.82       46.98
+       2006 |        829        6.85       53.83
+       2007 |        853        7.05       60.88
+       2008 |        830        6.86       67.74
+       2009 |        878        7.25       74.99
+       2010 |        812        6.71       81.70
+       2011 |        665        5.49       87.19
+       2012 |        631        5.21       92.41
+       2013 |        478        3.95       96.36
+       2014 |        303        2.50       98.86
+       2015 |        138        1.14      100.00
+------------+-----------------------------------
+      Total |     12,103      100.00
+
+. assert inrange(year16, 1996, 2015)==1
+
+. count
+  12,103
+
+. 
+. ******************
+. *** Question 5 ***
+. ******************
+. *** looks like regex style string matching to coerce strings to be 2 digits with a leading 0 ***
+. gen statefips = string(statefip,"%02.0f")
+
+. label variable statefips "State FIPS code (str)"
+
+. describe statefip statefips
+
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+statefip        byte    %8.0g      STATEFIP   state (fips code)
+statefips       str2    %9s                   State FIPS code (str)
+
+. 
+. ******************
+. *** Question 6 ***
+. ******************
+. #delimit ;
+delimiter now ;
+. d,s;
+
+Contains data from ./econ5813_acs_d1.dta
+ Observations:        12,103                  
+    Variables:            63                  01 OCT 2026 19:25
+Sorted by: 
+     Note: Dataset has changed since last saved.
+
+. merge m:1 statefips year16
+>           using BLS-State-Annual-Unemployment_1976-2017.dta,
+>           keep(1 3)
+>           keepusing(unemployment_rate);
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            12,103  (_merge==3)
+    -----------------------------------------
+
+. d,s;
+
+Contains data from ./econ5813_acs_d1.dta
+ Observations:        12,103                  
+    Variables:            65                  01 OCT 2026 19:25
+Sorted by: 
+     Note: Dataset has changed since last saved.
+
+. *** in the merge loop assert that each row is matched with code 3 ***
+> assert _merge==3;
+. drop _merge;
+
+. #delimit cr;
+delimiter now cr
+. 
+. *** confirm the number of observations hasn't changed since Q4 ***
+. count
+  12,103
+
+. 
+. ******************
+. *** Question 7 ***
+. ******************
+. gen unemp_cat3 = .
+(12,103 missing values generated)
+
+. label variable unemp_cat3 "Unemployment rate category"
+
+. replace unemp_cat3 = 1 if unemployment_rate < 4
+(1,112 real changes made)
+
+. replace unemp_cat3 = 2 if unemployment_rate >= 4 & unemployment_rate < 6
+(5,632 real changes made)
+
+. replace unemp_cat3 = 3 if unemployment_rate >= 6 & !missing(unemployment_rate)
+(5,359 real changes made)
+
+. label define unemp_cat3_lbl 1 "Less than 4%" 2 "4% to 5.9%" 3 "6% or more"
+
+. label values unemp_cat3 unemp_cat3_lbl
+
+. label values unemp_cat3 unemp_cat3_lbl
+
+. 
+. tab unemp_cat3, missing
+
+Unemployment |
+        rate |
+    category |      Freq.     Percent        Cum.
+-------------+-----------------------------------
+Less than 4% |      1,112        9.19        9.19
+  4% to 5.9% |      5,632       46.53       55.72
+  6% or more |      5,359       44.28      100.00
+-------------+-----------------------------------
+       Total |     12,103      100.00
+
+. assert inlist(unemp_cat3,1,2,3)==1 & r(r)==3
+
+. 
+. ******************
+. *** Question 8 ***
+. ******************
+. 
+. *** match the population data years (1996-2010) ***
+. keep if year16 >= 1996 & year16 <= 2010
+(2,215 observations deleted)
+
+. 
+. *** transform the county data to state level ***
+. preserve
+
+. use "County_Population1996-2010.dta", clear
+
+. collapse (sum) population, by(statefip year)
+
+. save "State_Population_1996-2010.dta", replace
+file State_Population_1996-2010.dta saved
+
+. restore
+
+. 
+. *** merge with year16, rename variable to match ***
+. rename year survey_year
+
+. gen year = year16
+
+. 
+. *** merge in var from year file ***
+. #delimit ;
+delimiter now ;
+. d,s;
+
+Contains data from ./econ5813_acs_d1.dta
+ Observations:         9,888                  
+    Variables:            66                  01 OCT 2026 19:25
+Sorted by: 
+     Note: Dataset has changed since last saved.
+
+. merge m:1 statefip year 
+>           using "State_Population_1996-2010.dta", 
+>           keep(master match) 
+>           keepusing(population);
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                             9,888  (_merge==3)
+    -----------------------------------------
+
+. d,s;
+
+Contains data from ./econ5813_acs_d1.dta
+ Observations:         9,888                  
+    Variables:            68                  01 OCT 2026 19:25
+Sorted by: 
+     Note: Dataset has changed since last saved.
+
+. assert _merge == 3;
+
+. drop _merge;
+
+. #delimit cr;
+delimiter now cr
+. 
+. 
+. *** restore original name to avoid confusing myself later ***
+. drop year
+
+. rename survey_year year
+
+. 
+. *** population in tens of thousands ***
+. gen population10 = population / 10000
+
+. label variable population10 "State population in tens of thousands"
+
+. 
+. *** population of colorado in 2000 was 4,301,261 people on wikipedia, though number here looks larger ***
+. assert float(population10)==float(432.6921) if year16==2000 & statefip==8
+
+. 
+. ******************
+. *** Question 9 ***
+. ******************
+. tabstat wage age, by(race_cat6) stat(n mean semean min max) longstub columns(statistics)
+
+race_cat6      Variable |         N      Mean  se(mean)       Min       Max
+------------------------+--------------------------------------------------
+White              wage |      5750  17.15693  .1161868  5.098039  189.1753
+                    age |      5750  27.79096  .0222388        25        30
+------------------------+--------------------------------------------------
+Hispanic           wage |      2337  15.27867  .1967825  5.098039  225.8621
+                    age |      2337  27.74155  .0346802        25        30
+------------------------+--------------------------------------------------
+Black              wage |      1018  15.23531  .2303803  5.042017  63.72549
+                    age |      1018  27.72004  .0536434        25        30
+------------------------+--------------------------------------------------
+Asian              wage |       450  18.86895  .6069321  5.028736  168.2353
+                    age |       450  27.91333  .0769893        25        30
+------------------------+--------------------------------------------------
+Indian             wage |        55  14.78431  .9299893  5.664488  43.13726
+                    age |        55  28.14545  .2453859        25        30
+------------------------+--------------------------------------------------
+Other race         wage |       278  16.85906  .5269816  5.070994  85.29412
+                    age |       278   27.8741  .0992527        25        30
+------------------------+--------------------------------------------------
+Total              wage |      9888  16.57151  .0916536  5.028736  225.8621
+                    age |      9888  27.78186    .01694        25        30
+---------------------------------------------------------------------------
+
+. tabstat wage age, by(race_cat6) stat(n mean semean min max) longstub columns(variables)
+
+race_cat6     Stats |      wage       age
+--------------------+--------------------
+White             N |      5750      5750
+               Mean |  17.15693  27.79096
+           se(mean) |  .1161868  .0222388
+                Min |  5.098039        25
+                Max |  189.1753        30
+--------------------+--------------------
+Hispanic          N |      2337      2337
+               Mean |  15.27867  27.74155
+           se(mean) |  .1967825  .0346802
+                Min |  5.098039        25
+                Max |  225.8621        30
+--------------------+--------------------
+Black             N |      1018      1018
+               Mean |  15.23531  27.72004
+           se(mean) |  .2303803  .0536434
+                Min |  5.042017        25
+                Max |  63.72549        30
+--------------------+--------------------
+Asian             N |       450       450
+               Mean |  18.86895  27.91333
+           se(mean) |  .6069321  .0769893
+                Min |  5.028736        25
+                Max |  168.2353        30
+--------------------+--------------------
+Indian            N |        55        55
+               Mean |  14.78431  28.14545
+           se(mean) |  .9299893  .2453859
+                Min |  5.664488        25
+                Max |  43.13726        30
+--------------------+--------------------
+Other race        N |       278       278
+               Mean |  16.85906   27.8741
+           se(mean) |  .5269816  .0992527
+                Min |  5.070994        25
+                Max |  85.29412        30
+--------------------+--------------------
+Total             N |      9888      9888
+               Mean |  16.57151  27.78186
+           se(mean) |  .0916536    .01694
+                Min |  5.028736        25
+                Max |  225.8621        30
+-----------------------------------------
+
+. tabstat wage age, by(race_cat6) stat(n mean semean min max) longstub columns(statistics) format(%9.3g)
+
+race_cat6      Variable |         N      Mean  se(mean)       Min       Max
+------------------------+--------------------------------------------------
+White              wage |      5750      17.2      .116       5.1       189
+                    age |      5750      27.8     .0222        25        30
+------------------------+--------------------------------------------------
+Hispanic           wage |      2337      15.3      .197       5.1       226
+                    age |      2337      27.7     .0347        25        30
+------------------------+--------------------------------------------------
+Black              wage |      1018      15.2       .23      5.04      63.7
+                    age |      1018      27.7     .0536        25        30
+------------------------+--------------------------------------------------
+Asian              wage |       450      18.9      .607      5.03       168
+                    age |       450      27.9      .077        25        30
+------------------------+--------------------------------------------------
+Indian             wage |        55      14.8       .93      5.66      43.1
+                    age |        55      28.1      .245        25        30
+------------------------+--------------------------------------------------
+Other race         wage |       278      16.9      .527      5.07      85.3
+                    age |       278      27.9     .0993        25        30
+------------------------+--------------------------------------------------
+Total              wage |      9888      16.6     .0917      5.03       226
+                    age |      9888      27.8     .0169        25        30
+---------------------------------------------------------------------------
+
+. 
+. ******************
+. *** Question 11 **
+. ******************
+. #delimit ;
+delimiter now ;
+. histogram unemployment_rate, 
+>     width(0.5) 
+>     start(2) 
+>     percent 
+>     ytitle("Percentage of Total") 
+>     xtitle("State Unemployment Rate") 
+>     xlabel(2(.5)8.5) 
+>     title("Distribution of State Unemployment Rates (1996-2010)");
+(bin=24, start=2, width=.5)
+
+. #delimit cr;
+delimiter now cr
+. 
+. 
+. ******************
+. *** Question 12 **
+. ******************
+. 
+. preserve
+
+. collapse (mean) unemployment_rate schoolyr wage, by(year16)
+
+. 
+. #delimit ;
+delimiter now ;
+. twoway line  unemployment_rate year16,
+>     graphregion(color(white)) 
+>     bgcolor(white) 
+>     lcolor(navy) 
+>     lwidth(medium)
+>     title("Panel A: Average State Unemployment Rate") 
+>     ytitle("Unemployment Rate (%)") 
+>     xtitle("Year Turned 16")
+>     ylabel(, nogrid) 
+>     xlabel(, nogrid)
+>     name(PanelA, replace);
+
+. twoway line wage year16,
+>     graphregion(color(white)) 
+>     bgcolor(white) 
+>     lcolor(maroon) 
+>     lwidth(medium)
+>     title("Panel B: Average Wage") 
+>     ytitle("Wage ($)") 
+>     xtitle("Year Turned 16")
+>     ylabel(, nogrid) 
+>     xlabel(, nogrid)
+>     name(PanelB, replace);
+
+. graph combine PanelA PanelB, 
+>     col(1) 
+>     graphregion(color(white)) 
+>     name(Figure1, replace);
+
+. graph save Figure1 Econ5813PA3-Figure1.gph, replace;
+file Econ5813PA3-Figure1.gph saved
+
+. #delimit cr;
+delimiter now cr
+. 
+. restore
+
+. 
+. *********************
+. *** Question #13 ***
+. *** ------------- ***
+. *** Regressions ***
+. *********************
+. global rhs "i.age i.race_cat6 female population10"
+
+. * (Model 1) Baseline wage regression.
+. eststo : regress wage i.unemp_cat3 $rhs, ///
+> baselevels vce(cluster statefip)
+
+Linear regression                               Number of obs     =      9,888
+                                                F(14, 50)         =      69.25
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.0417
+                                                Root MSE          =     8.9283
+
+                               (Std. err. adjusted for 51 clusters in statefip)
+-------------------------------------------------------------------------------
+              |               Robust
+         wage | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------+----------------------------------------------------------------
+   unemp_cat3 |
+Less than 4%  |          0  (base)
+  4% to 5.9%  |    .878209   .5406354     1.62   0.111    -.2076892    1.964107
+  6% or more  |   2.500285   .4855066     5.15   0.000     1.525116    3.475454
+              |
+          age |
+          25  |          0  (base)
+          26  |   .1870841   .3349724     0.56   0.579    -.4857278    .8598961
+          27  |   .9739225   .3602409     2.70   0.009     .2503573    1.697488
+          28  |   1.655928   .3711743     4.46   0.000     .9104028    2.401454
+          29  |   2.630763   .4747877     5.54   0.000     1.677123    3.584402
+          30  |    3.75989   .3534069    10.64   0.000     3.050051    4.469729
+              |
+    race_cat6 |
+       White  |          0  (base)
+    Hispanic  |  -1.919214    .394375    -4.87   0.000    -2.711339   -1.127088
+       Black  |  -1.839912   .3694277    -4.98   0.000    -2.581929   -1.097895
+       Asian  |   1.568448   .6670541     2.35   0.023       .22863    2.908265
+      Indian  |  -2.751282   .8786439    -3.13   0.003     -4.51609   -.9864734
+  Other race  |  -.4799898   .5679355    -0.85   0.402    -1.620722    .6607422
+              |
+       female |  -.3322266   .3943688    -0.84   0.404     -1.12434    .4598865
+ population10 |  -.0000683   .0001192    -0.57   0.569    -.0003077    .0001712
+        _cons |   14.26034   .7040499    20.25   0.000     12.84621    15.67446
+-------------------------------------------------------------------------------
+(est1 stored)
+
+. estadd ysumm, mean
+
+added scalars:
+              e(ymean) =  16.571514
+
+. estadd local State_FE "No", replace
+
+added macro:
+           e(State_FE) : "No"
+
+. estadd local Year_FE "No", replace
+
+added macro:
+            e(Year_FE) : "No"
+
+. test 2.unemp_cat3 3.unemp_cat3
+
+ ( 1)  2.unemp_cat3 = 0
+ ( 2)  3.unemp_cat3 = 0
+
+       F(  2,    50) =   34.34
+            Prob > F =    0.0000
+
+. * (Model 2) Add state fixed effects.
+. eststo : regress wage i.unemp_cat3 $rhs i.statefip, ///
+>                  baselevels vce(cluster statefip)
+
+Linear regression                               Number of obs     =      9,888
+                                                F(13, 50)         =          .
+                                                Prob > F          =          .
+                                                R-squared         =     0.0659
+                                                Root MSE          =     8.8373
+
+                                       (Std. err. adjusted for 51 clusters in statefip)
+---------------------------------------------------------------------------------------
+                      |               Robust
+                 wage | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+----------------------+----------------------------------------------------------------
+           unemp_cat3 |
+        Less than 4%  |          0  (base)
+          4% to 5.9%  |   1.505711   .3684262     4.09   0.000     .7657048    2.245716
+          6% or more  |   2.691796   .4042304     6.66   0.000     1.879875    3.503717
+                      |
+                  age |
+                  25  |          0  (base)
+                  26  |   .3256032   .3345682     0.97   0.335    -.3463969    .9976033
+                  27  |   1.125352   .3821793     2.94   0.005     .3577221    1.892982
+                  28  |    1.90463   .4228714     4.50   0.000     1.055268    2.753992
+                  29  |   2.947365   .5474337     5.38   0.000     1.847812    4.046918
+                  30  |    4.15705   .4295032     9.68   0.000     3.294368    5.019733
+                      |
+            race_cat6 |
+               White  |          0  (base)
+            Hispanic  |  -1.884232   .4316011    -4.37   0.000    -2.751128   -1.017335
+               Black  |  -2.153745   .3140822    -6.86   0.000    -2.784598   -1.522893
+               Asian  |   1.454537    .619405     2.35   0.023     .2104255    2.698648
+              Indian  |  -1.681608   1.092213    -1.54   0.130    -3.875382    .5121674
+          Other race  |  -.5722865    .580048    -0.99   0.329    -1.737347    .5927742
+                      |
+               female |  -.4472075   .3365225    -1.33   0.190    -1.123133    .2287177
+         population10 |   .0114605   .0022462     5.10   0.000     .0069488    .0159722
+                      |
+             statefip |
+             alabama  |          0  (base)
+              alaska  |   9.125007   .9543954     9.56   0.000     7.208048    11.04197
+             arizona  |  -2.007678   .2761058    -7.27   0.000    -2.562253   -1.453103
+            arkansas  |   1.907961   .4030262     4.73   0.000     1.098459    2.717463
+          california  |  -36.17469   6.820155    -5.30   0.000    -49.87337     -22.476
+            colorado  |   .2467436   .1649345     1.50   0.141    -.0845371    .5780242
+         connecticut  |   2.982054   .2956812    10.09   0.000     2.388161    3.575947
+            delaware  |   1.069846   .8241077     1.30   0.200    -.5854231    2.725115
+district of columbia  |   10.39587   1.051582     9.89   0.000     8.283705    12.50803
+             florida  |  -14.11481   2.828135    -4.99   0.000    -19.79529   -8.434336
+             georgia  |  -4.186813   .9960101    -4.20   0.000    -6.187358   -2.186268
+              hawaii  |   5.130567   .8096444     6.34   0.000     3.504348    6.756786
+               idaho  |   1.232559   .6548142     1.88   0.066    -.0826745    2.547792
+            illinois  |  -9.666046   1.741364    -5.55   0.000    -13.16368   -6.168413
+             indiana  |  -3.453165   .3929914    -8.79   0.000    -4.242512   -2.663819
+                iowa  |    1.66016    .369981     4.49   0.000     .9170309    2.403288
+              kansas  |   .4048363   .3893941     1.04   0.304    -.3772848    1.186957
+            kentucky  |  -.9077358   .1064518    -8.53   0.000     -1.12155   -.6939212
+           louisiana  |   .5617879   .0927605     6.06   0.000      .375473    .7481028
+               maine  |   2.293632   .6875941     3.34   0.002     .9125589    3.674706
+            maryland  |   2.518878   .2788697     9.03   0.000     1.958752    3.079004
+       massachusetts  |  -1.876552   .4394463    -4.27   0.000    -2.759206   -.9938977
+            michigan  |  -6.820612   1.145477    -5.95   0.000     -9.12137   -4.519854
+           minnesota  |  -1.250132   .1926552    -6.49   0.000    -1.637091   -.8631728
+         mississippi  |  -.7826619   .4899872    -1.60   0.116     -1.76683    .2015063
+            missouri  |  -3.309626   .2718126   -12.18   0.000    -3.855578   -2.763675
+             montana  |   9.344034   .8669995    10.78   0.000     7.602614    11.08545
+            nebraska  |   3.688272   .6882783     5.36   0.000     2.305825     5.07072
+              nevada  |   1.312849   .5454612     2.41   0.020     .2172578     2.40844
+       new hampshire  |   2.983796   .6999984     4.26   0.000     1.577808    4.389784
+          new jersey  |  -4.188622    .911244    -4.60   0.000    -6.018909   -2.358334
+          new mexico  |   1.090627   .6951535     1.57   0.123      -.30563    2.486884
+            new york  |  -16.26594    3.24124    -5.02   0.000    -22.77617   -9.755722
+      north carolina  |  -5.464713   .9011965    -6.06   0.000    -7.274819   -3.654606
+        north dakota  |   5.210979   .8509046     6.12   0.000     3.501887    6.920071
+                ohio  |  -8.307996   1.520868    -5.46   0.000    -11.36275   -5.253244
+            oklahoma  |  -1.269244   .2531037    -5.01   0.000    -1.777618   -.7608703
+              oregon  |  -.8693313   .3897106    -2.23   0.030    -1.652088   -.0865745
+        pennsylvania  |  -8.770577   1.798089    -4.88   0.000    -12.38215   -5.159008
+        rhode island  |   4.320977   .7784323     5.55   0.000      2.75745    5.884504
+      south carolina  |  -.5349791   .2200443    -2.43   0.019    -.9769511   -.0930071
+        south dakota  |   3.055457   .7868419     3.88   0.000     1.475038    4.635875
+           tennessee  |   -1.67089   .3274482    -5.10   0.000    -2.328589   -1.013191
+               texas  |  -20.83513   4.005842    -5.20   0.000     -28.8811   -12.78916
+                utah  |   1.780014   .4986568     3.57   0.001     .7784319    2.781595
+             vermont  |   3.451216   .8457365     4.08   0.000     1.752504    5.149928
+            virginia  |   .4439439   .7267492     0.61   0.544    -1.015775    1.903663
+          washington  |  -.8910136   .3859963    -2.31   0.025     -1.66631   -.1157172
+       west virginia  |   1.033596   .6826264     1.51   0.136    -.3374997    2.404691
+           wisconsin  |  -1.158542   .2436574    -4.75   0.000    -1.647943   -.6691419
+             wyoming  |   6.335322   .9303088     6.81   0.000     4.466742    8.203902
+                      |
+                _cons |   8.554294   1.291059     6.63   0.000     5.961125    11.14746
+---------------------------------------------------------------------------------------
+(est2 stored)
+
+. estadd ysumm, mean
+
+added scalars:
+              e(ymean) =  16.571514
+
+. estadd local State_FE "Yes", replace
+
+added macro:
+           e(State_FE) : "Yes"
+
+. estadd local Year_FE "No", replace
+
+added macro:
+            e(Year_FE) : "No"
+
+. test 2.unemp_cat3 3.unemp_cat3
+
+ ( 1)  2.unemp_cat3 = 0
+ ( 2)  3.unemp_cat3 = 0
+
+       F(  2,    50) =   23.03
+            Prob > F =    0.0000
+
+. * (Model 3) Add state and birth-year fixed effects.
+. eststo : regress wage i.unemp_cat3 $rhs i.statefip i.year16, ///
+>                  baselevels vce(cluster statefip)
+
+Linear regression                               Number of obs     =      9,888
+                                                F(27, 50)         =          .
+                                                Prob > F          =          .
+                                                R-squared         =     0.0854
+                                                Root MSE          =     8.7506
+
+                                       (Std. err. adjusted for 51 clusters in statefip)
+---------------------------------------------------------------------------------------
+                      |               Robust
+                 wage | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+----------------------+----------------------------------------------------------------
+           unemp_cat3 |
+        Less than 4%  |          0  (base)
+          4% to 5.9%  |   .6553581   .3868655     1.69   0.096    -.1216842      1.4324
+          6% or more  |   .6035419   .4423133     1.36   0.179    -.2848705    1.491954
+                      |
+                  age |
+                  25  |          0  (base)
+                  26  |   .4019179   .3227535     1.25   0.219    -.2463516    1.050187
+                  27  |   1.213122   .3592433     3.38   0.001     .4915602    1.934683
+                  28  |   2.044532   .3735525     5.47   0.000      1.29423    2.794834
+                  29  |   3.239477   .4946222     6.55   0.000     2.245999    4.232955
+                  30  |   4.606058   .3682465    12.51   0.000     3.866413    5.345703
+                      |
+            race_cat6 |
+               White  |          0  (base)
+            Hispanic  |  -1.943352   .4372641    -4.44   0.000    -2.821623   -1.065081
+               Black  |   -2.05675   .3222428    -6.38   0.000    -2.703993   -1.409506
+               Asian  |   1.335734   .5951306     2.24   0.029      .140379    2.531089
+              Indian  |  -1.898225   1.080295    -1.76   0.085    -4.068061    .2716119
+          Other race  |  -.7532372    .570136    -1.32   0.192    -1.898389    .3919147
+                      |
+               female |  -.5683919   .3398644    -1.67   0.101     -1.25103    .1142457
+         population10 |  -.0012994   .0021996    -0.59   0.557    -.0057175    .0031187
+                      |
+             statefip |
+             alabama  |          0  (base)
+              alaska  |   4.234354   .8650575     4.89   0.000     2.496835    5.971873
+             arizona  |  -.7441126   .2114587    -3.52   0.001     -1.16884   -.3193853
+            arkansas  |  -.6998268   .4133599    -1.69   0.097    -1.530085    .1304311
+          california  |   3.550706   6.630912     0.54   0.595    -9.767873    16.86928
+            colorado  |  -.0231429   .1611428    -0.14   0.886    -.3468078     .300522
+         connecticut  |   1.046842   .3417146     3.06   0.004     .3604884    1.733197
+            delaware  |   -3.83368   .8288216    -4.63   0.000    -5.498418   -2.168943
+district of columbia  |   6.499594   .8682876     7.49   0.000     4.755587    8.243601
+             florida  |    1.95218    2.73221     0.71   0.478    -3.535625    7.439985
+             georgia  |   1.093609   .9594612     1.14   0.260    -.8335253    3.020744
+              hawaii  |   1.048049   .8863448     1.18   0.243    -.7322267    2.828325
+               idaho  |  -2.842027   .6362909    -4.47   0.000    -4.120054   -1.563999
+            illinois  |    .804684    1.69867     0.47   0.638    -2.607195    4.216563
+             indiana  |  -1.678786   .3788609    -4.43   0.000     -2.43975   -.9178215
+                iowa  |  -1.062146   .3932032    -2.70   0.009    -1.851918   -.2723745
+              kansas  |  -2.153939   .3981116    -5.41   0.000    -2.953569   -1.354308
+            kentucky  |  -1.521605    .097875   -15.55   0.000    -1.718192   -1.325017
+           louisiana  |   .6641773   .0716245     9.27   0.000     .5203153    .8080393
+               maine  |   -2.14621   .7190959    -2.98   0.004    -3.590557   -.7018637
+            maryland  |   3.394056   .2666204    12.73   0.000     2.858533    3.929579
+       massachusetts  |   .2074477   .4040827     0.51   0.610    -.6041762    1.019072
+            michigan  |   .4155772   1.136272     0.37   0.716    -1.866692    2.697846
+           minnesota  |  -1.036527   .1842804    -5.62   0.000    -1.406665   -.6663884
+         mississippi  |  -2.631473   .4286703    -6.14   0.000    -3.492483   -1.770463
+            missouri  |  -2.011731   .2667781    -7.54   0.000     -2.54757   -1.475891
+             montana  |   4.221448   .9031427     4.67   0.000     2.407433    6.035464
+            nebraska  |  -1.201687   .7754039    -1.55   0.128    -2.759132    .3557571
+              nevada  |  -1.780507   .5658881    -3.15   0.003    -2.917127   -.6438873
+       new hampshire  |  -1.884878   .7304145    -2.58   0.013    -3.351958   -.4177969
+          new jersey  |   .7527499   .8397112     0.90   0.374    -.9338596     2.43936
+          new mexico  |  -1.565708   .7444353    -2.10   0.041     -3.06095   -.0704657
+            new york  |   2.444959   3.164627     0.77   0.443    -3.911382      8.8013
+      north carolina  |  -.1921389   .8882205    -0.22   0.830    -1.976182    1.591905
+        north dakota  |  -1.295389   .9096038    -1.42   0.161    -3.122382    .5316044
+                ohio  |   .5509782   1.509085     0.37   0.717    -2.480108    3.582064
+            oklahoma  |  -2.998178   .3140277    -9.55   0.000    -3.628922   -2.367435
+              oregon  |   -1.55005    .318627    -4.86   0.000    -2.190031   -.9100687
+        pennsylvania  |    1.13431   1.762739     0.64   0.523    -2.406256    4.674876
+        rhode island  |   .0012759   .7656541     0.00   0.999    -1.536586    1.539137
+      south carolina  |  -.6778397   .1468072    -4.62   0.000    -.9727107   -.3829688
+        south dakota  |   -2.80009   .8167928    -3.43   0.001    -4.440667   -1.159513
+           tennessee  |  -.1454615   .3058656    -0.48   0.636    -.7598107    .4688877
+               texas  |    2.30516   3.889774     0.59   0.556     -5.50768      10.118
+                utah  |  -1.420353   .5233494    -2.71   0.009    -2.471531   -.3691746
+             vermont  |  -1.733149   .8713925    -1.99   0.052    -3.483392     .017094
+            virginia  |   3.283282   .6839967     4.80   0.000     1.909435     4.65713
+          washington  |   1.432751   .3488369     4.11   0.000     .7320916    2.133411
+       west virginia  |  -1.290663    .587365    -2.20   0.033    -2.470421   -.1109059
+           wisconsin  |  -.2968986   .2280838    -1.30   0.199    -.7550184    .1612213
+             wyoming  |   .3821284   .9753189     0.39   0.697    -1.576857    2.341114
+                      |
+               year16 |
+                1996  |          0  (base)
+                1997  |   1.445546   .8001425     1.81   0.077    -.1615877    3.052679
+                1998  |   .9617065   .8373634     1.15   0.256    -.7201874      2.6436
+                1999  |   1.953637    .851526     2.29   0.026     .2432969    3.663977
+                2000  |   2.677648   .7353242     3.64   0.001     1.200706     4.15459
+                2001  |    3.51618   .6155425     5.71   0.000     2.279826    4.752533
+                2002  |   2.716759   .8242186     3.30   0.002     1.061268    4.372251
+                2003  |   2.707016   .8103166     3.34   0.002     1.079447    4.334585
+                2004  |   3.234218   .8003583     4.04   0.000     1.626651    4.841785
+                2005  |   4.085507   .7427288     5.50   0.000     2.593693    5.577322
+                2006  |   4.875095   .8413744     5.79   0.000     3.185145    6.565045
+                2007  |   5.291272   .7950789     6.66   0.000     3.694309    6.888235
+                2008  |   4.967179   .8189895     6.07   0.000      3.32219    6.612168
+                2009  |   7.210956    .877242     8.22   0.000     5.448963    8.972948
+                2010  |   7.464409   .9159374     8.15   0.000     5.624695    9.304124
+                      |
+                _cons |   11.32141   1.497301     7.56   0.000     8.313992    14.32883
+---------------------------------------------------------------------------------------
+(est3 stored)
+
+. estadd ysumm, mean
+
+added scalars:
+              e(ymean) =  16.571514
+
+. estadd local State_FE "Yes", replace
+
+added macro:
+           e(State_FE) : "Yes"
+
+. estadd local Year_FE "Yes", replace
+
+added macro:
+            e(Year_FE) : "Yes"
+
+. test 2.unemp_cat3 3.unemp_cat3
+
+ ( 1)  2.unemp_cat3 = 0
+ ( 2)  3.unemp_cat3 = 0
+
+       F(  2,    50) =    1.47
+            Prob > F =    0.2401
+
+. * (Model 4) Same as Model 3, except the dependent variable is switched to schoolyr.
+. eststo : regress schoolyr i.unemp_cat3 $rhs i.statefip i.year16, ///
+>     baselevels vce(cluster statefip)
+
+Linear regression                               Number of obs     =      9,888
+                                                F(27, 50)         =          .
+                                                Prob > F          =          .
+                                                R-squared         =     0.0856
+                                                Root MSE          =      1.977
+
+                                       (Std. err. adjusted for 51 clusters in statefip)
+---------------------------------------------------------------------------------------
+                      |               Robust
+             schoolyr | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+----------------------+----------------------------------------------------------------
+           unemp_cat3 |
+        Less than 4%  |          0  (base)
+          4% to 5.9%  |   .0499266   .1025548     0.49   0.629    -.1560607    .2559139
+          6% or more  |   .0829544   .1202844     0.69   0.494     -.158644    .3245528
+                      |
+                  age |
+                  25  |          0  (base)
+                  26  |   .0725769   .0636479     1.14   0.260    -.0552637    .2004174
+                  27  |   .1113488    .066189     1.68   0.099    -.0215956    .2442933
+                  28  |   .1202764   .0719088     1.67   0.101    -.0241566    .2647094
+                  29  |   .1176161   .0861052     1.37   0.178    -.0553312    .2905635
+                  30  |    .182772   .0801893     2.28   0.027      .021707     .343837
+                      |
+            race_cat6 |
+               White  |          0  (base)
+            Hispanic  |  -1.193089   .0747653   -15.96   0.000     -1.34326   -1.042918
+               Black  |  -.5147058   .0708597    -7.26   0.000    -.6570316     -.37238
+               Asian  |   .4709611   .1139314     4.13   0.000     .2421231     .699799
+              Indian  |  -.6331622   .3140944    -2.02   0.049    -1.264039   -.0022851
+          Other race  |  -.2339497   .1134011    -2.06   0.044    -.4617225    -.006177
+                      |
+               female |   .2271148   .0426282     5.33   0.000     .1414935    .3127361
+         population10 |   .0013825    .000353     3.92   0.000     .0006734    .0020916
+                      |
+             statefip |
+             alabama  |          0  (base)
+              alaska  |   1.826327   .1578578    11.57   0.000      1.50926    2.143394
+             arizona  |  -.2462037   .0489558    -5.03   0.000    -.3445343   -.1478731
+            arkansas  |    .068231   .0708244     0.96   0.340    -.0740239    .2104859
+          california  |  -4.379454   1.095902    -4.00   0.000    -6.580637    -2.17827
+            colorado  |  -.1187982   .0294544    -4.03   0.000     -.177959   -.0596373
+         connecticut  |   .4357097   .0505063     8.63   0.000     .3342647    .5371546
+            delaware  |   -.313763    .153946    -2.04   0.047    -.6229727   -.0045534
+district of columbia  |   2.938819   .1454766    20.20   0.000     2.646621    3.231017
+             florida  |  -1.439898   .4419711    -3.26   0.002    -2.327624   -.5521733
+             georgia  |  -.4471604   .1449768    -3.08   0.003     -.738355   -.1559659
+              hawaii  |   .0421857    .137764     0.31   0.761    -.2345213    .3188928
+               idaho  |  -.2189618    .115713    -1.89   0.064    -.4513781    .0134545
+            illinois  |  -1.093191   .2828951    -3.86   0.000    -1.661402    -.524979
+             indiana  |  -.8589372   .0540716   -15.89   0.000    -.9675433   -.7503311
+                iowa  |  -.2435114   .0919257    -2.65   0.011    -.4281497   -.0588731
+              kansas  |   .0113632   .0720343     0.16   0.875    -.1333219    .1560483
+            kentucky  |  -.2826404   .0181372   -15.58   0.000    -.3190701   -.2462108
+           louisiana  |   .6098869   .0157102    38.82   0.000      .578332    .6414418
+               maine  |  -.3519332   .1245321    -2.83   0.007    -.6020632   -.1018032
+            maryland  |  -.1358229   .0395621    -3.43   0.001    -.2152856   -.0563601
+       massachusetts  |  -.3456024   .0661254    -5.23   0.000    -.4784193   -.2127856
+            michigan  |  -.8585994   .1844718    -4.65   0.000    -1.229122   -.4880768
+           minnesota  |  -.6233907   .0350297   -17.80   0.000    -.6937499   -.5530316
+         mississippi  |   .0817623   .0758463     1.08   0.286    -.0705795    .2341042
+            missouri  |  -.2058325   .0391061    -5.26   0.000    -.2843794   -.1272856
+             montana  |    .717536    .136966     5.24   0.000     .4424317    .9926403
+            nebraska  |   .7276748    .153934     4.73   0.000     .4184893     1.03686
+              nevada  |   -.131945   .0849947    -1.55   0.127    -.3026617    .0387718
+       new hampshire  |  -.1053631   .1575301    -0.67   0.507    -.4217716    .2110454
+          new jersey  |  -.2302196   .1436846    -1.60   0.115    -.5188187    .0583794
+          new mexico  |     .55178    .110738     4.98   0.000     .3293562    .7742039
+            new york  |  -1.900602   .5145709    -3.69   0.001    -2.934148    -.867056
+      north carolina  |  -.6077518   .1417876    -4.29   0.000    -.8925405    -.322963
+        north dakota  |  -.4065625    .198002    -2.05   0.045    -.8042612   -.0088638
+                ohio  |  -1.142705   .2409238    -4.74   0.000    -1.626615   -.6587956
+            oklahoma  |  -.3618208   .0705782    -5.13   0.000    -.5035813   -.2200603
+              oregon  |   -.127517   .0427589    -2.98   0.004    -.2134008   -.0416333
+        pennsylvania  |  -1.260554   .2797194    -4.51   0.000    -1.822387   -.6987207
+        rhode island  |   .1588707   .1186046     1.34   0.186    -.0793537     .397095
+      south carolina  |  -.1308513     .03514    -3.72   0.000    -.2014321   -.0602704
+        south dakota  |  -.3634662   .1682302    -2.16   0.036    -.7013664    -.025566
+           tennessee  |  -.4294409   .0450903    -9.52   0.000    -.5200074   -.3388745
+               texas  |  -2.536937   .6439488    -3.94   0.000    -3.830347   -1.243528
+                utah  |   .0185227   .0980838     0.19   0.851    -.1784844    .2155299
+             vermont  |   .4431276   .1533259     2.89   0.006     .1351634    .7510918
+            virginia  |  -.0400817   .0960428    -0.42   0.678    -.2329894    .1528259
+          washington  |  -.6023006   .0567897   -10.61   0.000    -.7163661   -.4882352
+       west virginia  |   .7162678   .0848183     8.44   0.000     .5459053    .8866303
+           wisconsin  |   -.537127   .0328411   -16.36   0.000    -.6030903   -.4711637
+             wyoming  |   .0882792   .1797273     0.49   0.625    -.2727137    .4492721
+                      |
+               year16 |
+                1996  |          0  (base)
+                1997  |   .0929093   .2417661     0.38   0.702    -.3926921    .5785107
+                1998  |   .1066062   .2102519     0.51   0.614    -.3156971    .5289095
+                1999  |   .1742662   .1984882     0.88   0.384    -.2244091    .5729415
+                2000  |   .1926065   .2220218     0.87   0.390    -.2533374    .6385503
+                2001  |   .2622045   .1578338     1.66   0.103     -.054814     .579223
+                2002  |   .4023322    .204152     1.97   0.054    -.0077192    .8123836
+                2003  |   .3080934    .220439     1.40   0.168    -.1346714    .7508583
+                2004  |   .3747006   .2277186     1.65   0.106    -.0826857    .8320869
+                2005  |   .4064689   .1774694     2.29   0.026     .0500112    .7629266
+                2006  |    .370333   .1845085     2.01   0.050    -.0002633    .7409293
+                2007  |   .4120082   .1811256     2.27   0.027     .0482066    .7758097
+                2008  |   .3752356   .2164239     1.73   0.089    -.0594645    .8099357
+                2009  |   .4110607   .2290383     1.79   0.079    -.0489762    .8710977
+                2010  |   .3812666   .2153577     1.77   0.083    -.0512921    .8138253
+                      |
+                _cons |   12.49017   .2992958    41.73   0.000     11.88902    13.09133
+---------------------------------------------------------------------------------------
+(est4 stored)
+
+. estadd ysumm, mean
+
+added scalars:
+              e(ymean) =  13.265928
+
+. estadd local State_FE "Yes", replace
+
+added macro:
+           e(State_FE) : "Yes"
+
+. estadd local Year_FE "Yes", replace
+
+added macro:
+            e(Year_FE) : "Yes"
+
+. test 2.unemp_cat3 3.unemp_cat3
+
+ ( 1)  2.unemp_cat3 = 0
+ ( 2)  3.unemp_cat3 = 0
+
+       F(  2,    50) =    0.25
+            Prob > F =    0.7795
+
+. **************************;
+. *** Output Regressions ***;
+. **************************;
+. #delimit ;
+delimiter now ;
+. esttab using Econ5813pa3-Table1.csv,
+> replace label b(%9.3f) se(%9.3f) nogaps
+> drop(1.unemp_cat3 25.age 1.race_cat6 *.statefip *.year16)
+> title("Table 1: Wage regressions")
+> stats(State_FE Year_FE ymean r2 N,
+> label("State fixed effects"
+> "Year fixed effects"
+> "Mean of dependent variable"
+> "R-squared"
+> "Sample size") fmt(%9.3g));
+(output written to Econ5813pa3-Table1.csv)
+
+. #delimit cr;
+delimiter now cr
+. 
+. eststo clear
+
+. 
+. ******************
+. *** Question 15 **
+. ******************
+. * (Model 3) Add state and birth-year fixed effects.
+. regress wage i.unemp_cat3 $rhs i.statefip i.year16, baselevels vce(cluster statefip)
+
+Linear regression                               Number of obs     =      9,888
+                                                F(27, 50)         =          .
+                                                Prob > F          =          .
+                                                R-squared         =     0.0854
+                                                Root MSE          =     8.7506
+
+                                       (Std. err. adjusted for 51 clusters in statefip)
+---------------------------------------------------------------------------------------
+                      |               Robust
+                 wage | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+----------------------+----------------------------------------------------------------
+           unemp_cat3 |
+        Less than 4%  |          0  (base)
+          4% to 5.9%  |   .6553581   .3868655     1.69   0.096    -.1216842      1.4324
+          6% or more  |   .6035419   .4423133     1.36   0.179    -.2848705    1.491954
+                      |
+                  age |
+                  25  |          0  (base)
+                  26  |   .4019179   .3227535     1.25   0.219    -.2463516    1.050187
+                  27  |   1.213122   .3592433     3.38   0.001     .4915602    1.934683
+                  28  |   2.044532   .3735525     5.47   0.000      1.29423    2.794834
+                  29  |   3.239477   .4946222     6.55   0.000     2.245999    4.232955
+                  30  |   4.606058   .3682465    12.51   0.000     3.866413    5.345703
+                      |
+            race_cat6 |
+               White  |          0  (base)
+            Hispanic  |  -1.943352   .4372641    -4.44   0.000    -2.821623   -1.065081
+               Black  |   -2.05675   .3222428    -6.38   0.000    -2.703993   -1.409506
+               Asian  |   1.335734   .5951306     2.24   0.029      .140379    2.531089
+              Indian  |  -1.898225   1.080295    -1.76   0.085    -4.068061    .2716119
+          Other race  |  -.7532372    .570136    -1.32   0.192    -1.898389    .3919147
+                      |
+               female |  -.5683919   .3398644    -1.67   0.101     -1.25103    .1142457
+         population10 |  -.0012994   .0021996    -0.59   0.557    -.0057175    .0031187
+                      |
+             statefip |
+             alabama  |          0  (base)
+              alaska  |   4.234354   .8650575     4.89   0.000     2.496835    5.971873
+             arizona  |  -.7441126   .2114587    -3.52   0.001     -1.16884   -.3193853
+            arkansas  |  -.6998268   .4133599    -1.69   0.097    -1.530085    .1304311
+          california  |   3.550706   6.630912     0.54   0.595    -9.767873    16.86928
+            colorado  |  -.0231429   .1611428    -0.14   0.886    -.3468078     .300522
+         connecticut  |   1.046842   .3417146     3.06   0.004     .3604884    1.733197
+            delaware  |   -3.83368   .8288216    -4.63   0.000    -5.498418   -2.168943
+district of columbia  |   6.499594   .8682876     7.49   0.000     4.755587    8.243601
+             florida  |    1.95218    2.73221     0.71   0.478    -3.535625    7.439985
+             georgia  |   1.093609   .9594612     1.14   0.260    -.8335253    3.020744
+              hawaii  |   1.048049   .8863448     1.18   0.243    -.7322267    2.828325
+               idaho  |  -2.842027   .6362909    -4.47   0.000    -4.120054   -1.563999
+            illinois  |    .804684    1.69867     0.47   0.638    -2.607195    4.216563
+             indiana  |  -1.678786   .3788609    -4.43   0.000     -2.43975   -.9178215
+                iowa  |  -1.062146   .3932032    -2.70   0.009    -1.851918   -.2723745
+              kansas  |  -2.153939   .3981116    -5.41   0.000    -2.953569   -1.354308
+            kentucky  |  -1.521605    .097875   -15.55   0.000    -1.718192   -1.325017
+           louisiana  |   .6641773   .0716245     9.27   0.000     .5203153    .8080393
+               maine  |   -2.14621   .7190959    -2.98   0.004    -3.590557   -.7018637
+            maryland  |   3.394056   .2666204    12.73   0.000     2.858533    3.929579
+       massachusetts  |   .2074477   .4040827     0.51   0.610    -.6041762    1.019072
+            michigan  |   .4155772   1.136272     0.37   0.716    -1.866692    2.697846
+           minnesota  |  -1.036527   .1842804    -5.62   0.000    -1.406665   -.6663884
+         mississippi  |  -2.631473   .4286703    -6.14   0.000    -3.492483   -1.770463
+            missouri  |  -2.011731   .2667781    -7.54   0.000     -2.54757   -1.475891
+             montana  |   4.221448   .9031427     4.67   0.000     2.407433    6.035464
+            nebraska  |  -1.201687   .7754039    -1.55   0.128    -2.759132    .3557571
+              nevada  |  -1.780507   .5658881    -3.15   0.003    -2.917127   -.6438873
+       new hampshire  |  -1.884878   .7304145    -2.58   0.013    -3.351958   -.4177969
+          new jersey  |   .7527499   .8397112     0.90   0.374    -.9338596     2.43936
+          new mexico  |  -1.565708   .7444353    -2.10   0.041     -3.06095   -.0704657
+            new york  |   2.444959   3.164627     0.77   0.443    -3.911382      8.8013
+      north carolina  |  -.1921389   .8882205    -0.22   0.830    -1.976182    1.591905
+        north dakota  |  -1.295389   .9096038    -1.42   0.161    -3.122382    .5316044
+                ohio  |   .5509782   1.509085     0.37   0.717    -2.480108    3.582064
+            oklahoma  |  -2.998178   .3140277    -9.55   0.000    -3.628922   -2.367435
+              oregon  |   -1.55005    .318627    -4.86   0.000    -2.190031   -.9100687
+        pennsylvania  |    1.13431   1.762739     0.64   0.523    -2.406256    4.674876
+        rhode island  |   .0012759   .7656541     0.00   0.999    -1.536586    1.539137
+      south carolina  |  -.6778397   .1468072    -4.62   0.000    -.9727107   -.3829688
+        south dakota  |   -2.80009   .8167928    -3.43   0.001    -4.440667   -1.159513
+           tennessee  |  -.1454615   .3058656    -0.48   0.636    -.7598107    .4688877
+               texas  |    2.30516   3.889774     0.59   0.556     -5.50768      10.118
+                utah  |  -1.420353   .5233494    -2.71   0.009    -2.471531   -.3691746
+             vermont  |  -1.733149   .8713925    -1.99   0.052    -3.483392     .017094
+            virginia  |   3.283282   .6839967     4.80   0.000     1.909435     4.65713
+          washington  |   1.432751   .3488369     4.11   0.000     .7320916    2.133411
+       west virginia  |  -1.290663    .587365    -2.20   0.033    -2.470421   -.1109059
+           wisconsin  |  -.2968986   .2280838    -1.30   0.199    -.7550184    .1612213
+             wyoming  |   .3821284   .9753189     0.39   0.697    -1.576857    2.341114
+                      |
+               year16 |
+                1996  |          0  (base)
+                1997  |   1.445546   .8001425     1.81   0.077    -.1615877    3.052679
+                1998  |   .9617065   .8373634     1.15   0.256    -.7201874      2.6436
+                1999  |   1.953637    .851526     2.29   0.026     .2432969    3.663977
+                2000  |   2.677648   .7353242     3.64   0.001     1.200706     4.15459
+                2001  |    3.51618   .6155425     5.71   0.000     2.279826    4.752533
+                2002  |   2.716759   .8242186     3.30   0.002     1.061268    4.372251
+                2003  |   2.707016   .8103166     3.34   0.002     1.079447    4.334585
+                2004  |   3.234218   .8003583     4.04   0.000     1.626651    4.841785
+                2005  |   4.085507   .7427288     5.50   0.000     2.593693    5.577322
+                2006  |   4.875095   .8413744     5.79   0.000     3.185145    6.565045
+                2007  |   5.291272   .7950789     6.66   0.000     3.694309    6.888235
+                2008  |   4.967179   .8189895     6.07   0.000      3.32219    6.612168
+                2009  |   7.210956    .877242     8.22   0.000     5.448963    8.972948
+                2010  |   7.464409   .9159374     8.15   0.000     5.624695    9.304124
+                      |
+                _cons |   11.32141   1.497301     7.56   0.000     8.313992    14.32883
+---------------------------------------------------------------------------------------
+
+. *** joint significance test ***
+. test 2.unemp_cat3 3.unemp_cat3
+
+ ( 1)  2.unemp_cat3 = 0
+ ( 2)  3.unemp_cat3 = 0
+
+       F(  2,    50) =    1.47
+            Prob > F =    0.2401
+
+. 
+. ******************
+. *** Question 17 **
+. ******************
+. * (Model 4) Same as Model 3, except the dependent variable is switched to schoolyr.
+. regress schoolyr i.unemp_cat3 $rhs i.statefip i.year16, baselevels vce(cluster statefip)
+
+Linear regression                               Number of obs     =      9,888
+                                                F(27, 50)         =          .
+                                                Prob > F          =          .
+                                                R-squared         =     0.0856
+                                                Root MSE          =      1.977
+
+                                       (Std. err. adjusted for 51 clusters in statefip)
+---------------------------------------------------------------------------------------
+                      |               Robust
+             schoolyr | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+----------------------+----------------------------------------------------------------
+           unemp_cat3 |
+        Less than 4%  |          0  (base)
+          4% to 5.9%  |   .0499266   .1025548     0.49   0.629    -.1560607    .2559139
+          6% or more  |   .0829544   .1202844     0.69   0.494     -.158644    .3245528
+                      |
+                  age |
+                  25  |          0  (base)
+                  26  |   .0725769   .0636479     1.14   0.260    -.0552637    .2004174
+                  27  |   .1113488    .066189     1.68   0.099    -.0215956    .2442933
+                  28  |   .1202764   .0719088     1.67   0.101    -.0241566    .2647094
+                  29  |   .1176161   .0861052     1.37   0.178    -.0553312    .2905635
+                  30  |    .182772   .0801893     2.28   0.027      .021707     .343837
+                      |
+            race_cat6 |
+               White  |          0  (base)
+            Hispanic  |  -1.193089   .0747653   -15.96   0.000     -1.34326   -1.042918
+               Black  |  -.5147058   .0708597    -7.26   0.000    -.6570316     -.37238
+               Asian  |   .4709611   .1139314     4.13   0.000     .2421231     .699799
+              Indian  |  -.6331622   .3140944    -2.02   0.049    -1.264039   -.0022851
+          Other race  |  -.2339497   .1134011    -2.06   0.044    -.4617225    -.006177
+                      |
+               female |   .2271148   .0426282     5.33   0.000     .1414935    .3127361
+         population10 |   .0013825    .000353     3.92   0.000     .0006734    .0020916
+                      |
+             statefip |
+             alabama  |          0  (base)
+              alaska  |   1.826327   .1578578    11.57   0.000      1.50926    2.143394
+             arizona  |  -.2462037   .0489558    -5.03   0.000    -.3445343   -.1478731
+            arkansas  |    .068231   .0708244     0.96   0.340    -.0740239    .2104859
+          california  |  -4.379454   1.095902    -4.00   0.000    -6.580637    -2.17827
+            colorado  |  -.1187982   .0294544    -4.03   0.000     -.177959   -.0596373
+         connecticut  |   .4357097   .0505063     8.63   0.000     .3342647    .5371546
+            delaware  |   -.313763    .153946    -2.04   0.047    -.6229727   -.0045534
+district of columbia  |   2.938819   .1454766    20.20   0.000     2.646621    3.231017
+             florida  |  -1.439898   .4419711    -3.26   0.002    -2.327624   -.5521733
+             georgia  |  -.4471604   .1449768    -3.08   0.003     -.738355   -.1559659
+              hawaii  |   .0421857    .137764     0.31   0.761    -.2345213    .3188928
+               idaho  |  -.2189618    .115713    -1.89   0.064    -.4513781    .0134545
+            illinois  |  -1.093191   .2828951    -3.86   0.000    -1.661402    -.524979
+             indiana  |  -.8589372   .0540716   -15.89   0.000    -.9675433   -.7503311
+                iowa  |  -.2435114   .0919257    -2.65   0.011    -.4281497   -.0588731
+              kansas  |   .0113632   .0720343     0.16   0.875    -.1333219    .1560483
+            kentucky  |  -.2826404   .0181372   -15.58   0.000    -.3190701   -.2462108
+           louisiana  |   .6098869   .0157102    38.82   0.000      .578332    .6414418
+               maine  |  -.3519332   .1245321    -2.83   0.007    -.6020632   -.1018032
+            maryland  |  -.1358229   .0395621    -3.43   0.001    -.2152856   -.0563601
+       massachusetts  |  -.3456024   .0661254    -5.23   0.000    -.4784193   -.2127856
+            michigan  |  -.8585994   .1844718    -4.65   0.000    -1.229122   -.4880768
+           minnesota  |  -.6233907   .0350297   -17.80   0.000    -.6937499   -.5530316
+         mississippi  |   .0817623   .0758463     1.08   0.286    -.0705795    .2341042
+            missouri  |  -.2058325   .0391061    -5.26   0.000    -.2843794   -.1272856
+             montana  |    .717536    .136966     5.24   0.000     .4424317    .9926403
+            nebraska  |   .7276748    .153934     4.73   0.000     .4184893     1.03686
+              nevada  |   -.131945   .0849947    -1.55   0.127    -.3026617    .0387718
+       new hampshire  |  -.1053631   .1575301    -0.67   0.507    -.4217716    .2110454
+          new jersey  |  -.2302196   .1436846    -1.60   0.115    -.5188187    .0583794
+          new mexico  |     .55178    .110738     4.98   0.000     .3293562    .7742039
+            new york  |  -1.900602   .5145709    -3.69   0.001    -2.934148    -.867056
+      north carolina  |  -.6077518   .1417876    -4.29   0.000    -.8925405    -.322963
+        north dakota  |  -.4065625    .198002    -2.05   0.045    -.8042612   -.0088638
+                ohio  |  -1.142705   .2409238    -4.74   0.000    -1.626615   -.6587956
+            oklahoma  |  -.3618208   .0705782    -5.13   0.000    -.5035813   -.2200603
+              oregon  |   -.127517   .0427589    -2.98   0.004    -.2134008   -.0416333
+        pennsylvania  |  -1.260554   .2797194    -4.51   0.000    -1.822387   -.6987207
+        rhode island  |   .1588707   .1186046     1.34   0.186    -.0793537     .397095
+      south carolina  |  -.1308513     .03514    -3.72   0.000    -.2014321   -.0602704
+        south dakota  |  -.3634662   .1682302    -2.16   0.036    -.7013664    -.025566
+           tennessee  |  -.4294409   .0450903    -9.52   0.000    -.5200074   -.3388745
+               texas  |  -2.536937   .6439488    -3.94   0.000    -3.830347   -1.243528
+                utah  |   .0185227   .0980838     0.19   0.851    -.1784844    .2155299
+             vermont  |   .4431276   .1533259     2.89   0.006     .1351634    .7510918
+            virginia  |  -.0400817   .0960428    -0.42   0.678    -.2329894    .1528259
+          washington  |  -.6023006   .0567897   -10.61   0.000    -.7163661   -.4882352
+       west virginia  |   .7162678   .0848183     8.44   0.000     .5459053    .8866303
+           wisconsin  |   -.537127   .0328411   -16.36   0.000    -.6030903   -.4711637
+             wyoming  |   .0882792   .1797273     0.49   0.625    -.2727137    .4492721
+                      |
+               year16 |
+                1996  |          0  (base)
+                1997  |   .0929093   .2417661     0.38   0.702    -.3926921    .5785107
+                1998  |   .1066062   .2102519     0.51   0.614    -.3156971    .5289095
+                1999  |   .1742662   .1984882     0.88   0.384    -.2244091    .5729415
+                2000  |   .1926065   .2220218     0.87   0.390    -.2533374    .6385503
+                2001  |   .2622045   .1578338     1.66   0.103     -.054814     .579223
+                2002  |   .4023322    .204152     1.97   0.054    -.0077192    .8123836
+                2003  |   .3080934    .220439     1.40   0.168    -.1346714    .7508583
+                2004  |   .3747006   .2277186     1.65   0.106    -.0826857    .8320869
+                2005  |   .4064689   .1774694     2.29   0.026     .0500112    .7629266
+                2006  |    .370333   .1845085     2.01   0.050    -.0002633    .7409293
+                2007  |   .4120082   .1811256     2.27   0.027     .0482066    .7758097
+                2008  |   .3752356   .2164239     1.73   0.089    -.0594645    .8099357
+                2009  |   .4110607   .2290383     1.79   0.079    -.0489762    .8710977
+                2010  |   .3812666   .2153577     1.77   0.083    -.0512921    .8138253
+                      |
+                _cons |   12.49017   .2992958    41.73   0.000     11.88902    13.09133
+---------------------------------------------------------------------------------------
+
+. 
+. ******************
+. *** Question 19 **
+. ******************
+. gen birthyear = year16 - 16
+
+. 
+. * Model 3 again but use birthyear and not year16
+. regress wage i.unemp_cat3 $rhs i.statefip i.birthyear, baselevels vce(cluster statefip)
+
+Linear regression                               Number of obs     =      9,888
+                                                F(27, 50)         =          .
+                                                Prob > F          =          .
+                                                R-squared         =     0.0854
+                                                Root MSE          =     8.7506
+
+                                       (Std. err. adjusted for 51 clusters in statefip)
+---------------------------------------------------------------------------------------
+                      |               Robust
+                 wage | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+----------------------+----------------------------------------------------------------
+           unemp_cat3 |
+        Less than 4%  |          0  (base)
+          4% to 5.9%  |   .6553581   .3868655     1.69   0.096    -.1216842      1.4324
+          6% or more  |   .6035419   .4423133     1.36   0.179    -.2848705    1.491954
+                      |
+                  age |
+                  25  |          0  (base)
+                  26  |   .4019179   .3227535     1.25   0.219    -.2463516    1.050187
+                  27  |   1.213122   .3592433     3.38   0.001     .4915602    1.934683
+                  28  |   2.044532   .3735525     5.47   0.000      1.29423    2.794834
+                  29  |   3.239477   .4946222     6.55   0.000     2.245999    4.232955
+                  30  |   4.606058   .3682465    12.51   0.000     3.866413    5.345703
+                      |
+            race_cat6 |
+               White  |          0  (base)
+            Hispanic  |  -1.943352   .4372641    -4.44   0.000    -2.821623   -1.065081
+               Black  |   -2.05675   .3222428    -6.38   0.000    -2.703993   -1.409506
+               Asian  |   1.335734   .5951306     2.24   0.029      .140379    2.531089
+              Indian  |  -1.898225   1.080295    -1.76   0.085    -4.068061    .2716119
+          Other race  |  -.7532372    .570136    -1.32   0.192    -1.898389    .3919147
+                      |
+               female |  -.5683919   .3398644    -1.67   0.101     -1.25103    .1142457
+         population10 |  -.0012994   .0021996    -0.59   0.557    -.0057175    .0031187
+                      |
+             statefip |
+             alabama  |          0  (base)
+              alaska  |   4.234354   .8650575     4.89   0.000     2.496835    5.971873
+             arizona  |  -.7441126   .2114587    -3.52   0.001     -1.16884   -.3193853
+            arkansas  |  -.6998268   .4133599    -1.69   0.097    -1.530085    .1304311
+          california  |   3.550706   6.630912     0.54   0.595    -9.767873    16.86928
+            colorado  |  -.0231429   .1611428    -0.14   0.886    -.3468078     .300522
+         connecticut  |   1.046842   .3417146     3.06   0.004     .3604884    1.733197
+            delaware  |   -3.83368   .8288216    -4.63   0.000    -5.498418   -2.168943
+district of columbia  |   6.499594   .8682876     7.49   0.000     4.755587    8.243601
+             florida  |    1.95218    2.73221     0.71   0.478    -3.535625    7.439985
+             georgia  |   1.093609   .9594612     1.14   0.260    -.8335253    3.020744
+              hawaii  |   1.048049   .8863448     1.18   0.243    -.7322267    2.828325
+               idaho  |  -2.842027   .6362909    -4.47   0.000    -4.120054   -1.563999
+            illinois  |    .804684    1.69867     0.47   0.638    -2.607195    4.216563
+             indiana  |  -1.678786   .3788609    -4.43   0.000     -2.43975   -.9178215
+                iowa  |  -1.062146   .3932032    -2.70   0.009    -1.851918   -.2723745
+              kansas  |  -2.153939   .3981116    -5.41   0.000    -2.953569   -1.354308
+            kentucky  |  -1.521605    .097875   -15.55   0.000    -1.718192   -1.325017
+           louisiana  |   .6641773   .0716245     9.27   0.000     .5203153    .8080393
+               maine  |   -2.14621   .7190959    -2.98   0.004    -3.590557   -.7018637
+            maryland  |   3.394056   .2666204    12.73   0.000     2.858533    3.929579
+       massachusetts  |   .2074477   .4040827     0.51   0.610    -.6041762    1.019072
+            michigan  |   .4155772   1.136272     0.37   0.716    -1.866692    2.697846
+           minnesota  |  -1.036527   .1842804    -5.62   0.000    -1.406665   -.6663884
+         mississippi  |  -2.631473   .4286703    -6.14   0.000    -3.492483   -1.770463
+            missouri  |  -2.011731   .2667781    -7.54   0.000     -2.54757   -1.475891
+             montana  |   4.221448   .9031427     4.67   0.000     2.407433    6.035464
+            nebraska  |  -1.201687   .7754039    -1.55   0.128    -2.759132    .3557571
+              nevada  |  -1.780507   .5658881    -3.15   0.003    -2.917127   -.6438873
+       new hampshire  |  -1.884878   .7304145    -2.58   0.013    -3.351958   -.4177969
+          new jersey  |   .7527499   .8397112     0.90   0.374    -.9338596     2.43936
+          new mexico  |  -1.565708   .7444353    -2.10   0.041     -3.06095   -.0704657
+            new york  |   2.444959   3.164627     0.77   0.443    -3.911382      8.8013
+      north carolina  |  -.1921389   .8882205    -0.22   0.830    -1.976182    1.591905
+        north dakota  |  -1.295389   .9096038    -1.42   0.161    -3.122382    .5316044
+                ohio  |   .5509782   1.509085     0.37   0.717    -2.480108    3.582064
+            oklahoma  |  -2.998178   .3140277    -9.55   0.000    -3.628922   -2.367435
+              oregon  |   -1.55005    .318627    -4.86   0.000    -2.190031   -.9100687
+        pennsylvania  |    1.13431   1.762739     0.64   0.523    -2.406256    4.674876
+        rhode island  |   .0012759   .7656541     0.00   0.999    -1.536586    1.539137
+      south carolina  |  -.6778397   .1468072    -4.62   0.000    -.9727107   -.3829688
+        south dakota  |   -2.80009   .8167928    -3.43   0.001    -4.440667   -1.159513
+           tennessee  |  -.1454615   .3058656    -0.48   0.636    -.7598107    .4688877
+               texas  |    2.30516   3.889774     0.59   0.556     -5.50768      10.118
+                utah  |  -1.420353   .5233494    -2.71   0.009    -2.471531   -.3691746
+             vermont  |  -1.733149   .8713925    -1.99   0.052    -3.483392     .017094
+            virginia  |   3.283282   .6839967     4.80   0.000     1.909435     4.65713
+          washington  |   1.432751   .3488369     4.11   0.000     .7320916    2.133411
+       west virginia  |  -1.290663    .587365    -2.20   0.033    -2.470421   -.1109059
+           wisconsin  |  -.2968986   .2280838    -1.30   0.199    -.7550184    .1612213
+             wyoming  |   .3821284   .9753189     0.39   0.697    -1.576857    2.341114
+                      |
+            birthyear |
+                1980  |          0  (base)
+                1981  |   1.445546   .8001425     1.81   0.077    -.1615877    3.052679
+                1982  |   .9617065   .8373634     1.15   0.256    -.7201874      2.6436
+                1983  |   1.953637    .851526     2.29   0.026     .2432969    3.663977
+                1984  |   2.677648   .7353242     3.64   0.001     1.200706     4.15459
+                1985  |    3.51618   .6155425     5.71   0.000     2.279826    4.752533
+                1986  |   2.716759   .8242186     3.30   0.002     1.061268    4.372251
+                1987  |   2.707016   .8103166     3.34   0.002     1.079447    4.334585
+                1988  |   3.234218   .8003583     4.04   0.000     1.626651    4.841785
+                1989  |   4.085507   .7427288     5.50   0.000     2.593693    5.577322
+                1990  |   4.875095   .8413744     5.79   0.000     3.185145    6.565045
+                1991  |   5.291272   .7950789     6.66   0.000     3.694309    6.888235
+                1992  |   4.967179   .8189895     6.07   0.000      3.32219    6.612168
+                1993  |   7.210956    .877242     8.22   0.000     5.448963    8.972948
+                1994  |   7.464409   .9159374     8.15   0.000     5.624695    9.304124
+                      |
+                _cons |   11.32141   1.497301     7.56   0.000     8.313992    14.32883
+---------------------------------------------------------------------------------------
+
+. 
+. ******************
+. *** Question 20 **
+. ******************
+. *(i)*
+. * (Model 1) 
+. regress wage i.unemp_cat3 $rhs, baselevels vce(cluster statefip)
+
+Linear regression                               Number of obs     =      9,888
+                                                F(14, 50)         =      69.25
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.0417
+                                                Root MSE          =     8.9283
+
+                               (Std. err. adjusted for 51 clusters in statefip)
+-------------------------------------------------------------------------------
+              |               Robust
+         wage | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------+----------------------------------------------------------------
+   unemp_cat3 |
+Less than 4%  |          0  (base)
+  4% to 5.9%  |    .878209   .5406354     1.62   0.111    -.2076892    1.964107
+  6% or more  |   2.500285   .4855066     5.15   0.000     1.525116    3.475454
+              |
+          age |
+          25  |          0  (base)
+          26  |   .1870841   .3349724     0.56   0.579    -.4857278    .8598961
+          27  |   .9739225   .3602409     2.70   0.009     .2503573    1.697488
+          28  |   1.655928   .3711743     4.46   0.000     .9104028    2.401454
+          29  |   2.630763   .4747877     5.54   0.000     1.677123    3.584402
+          30  |    3.75989   .3534069    10.64   0.000     3.050051    4.469729
+              |
+    race_cat6 |
+       White  |          0  (base)
+    Hispanic  |  -1.919214    .394375    -4.87   0.000    -2.711339   -1.127088
+       Black  |  -1.839912   .3694277    -4.98   0.000    -2.581929   -1.097895
+       Asian  |   1.568448   .6670541     2.35   0.023       .22863    2.908265
+      Indian  |  -2.751282   .8786439    -3.13   0.003     -4.51609   -.9864734
+  Other race  |  -.4799898   .5679355    -0.85   0.402    -1.620722    .6607422
+              |
+       female |  -.3322266   .3943688    -0.84   0.404     -1.12434    .4598865
+ population10 |  -.0000683   .0001192    -0.57   0.569    -.0003077    .0001712
+        _cons |   14.26034   .7040499    20.25   0.000     12.84621    15.67446
+-------------------------------------------------------------------------------
+
+. *** significance test ***
+. test population10
+
+ ( 1)  population10 = 0
+
+       F(  1,    50) =    0.33
+            Prob > F =    0.5694
+
+. 
+. * (Model 2) Add state fixed effects.
+. regress wage i.unemp_cat3 $rhs i.statefip, baselevels vce(cluster statefip)
+
+Linear regression                               Number of obs     =      9,888
+                                                F(13, 50)         =          .
+                                                Prob > F          =          .
+                                                R-squared         =     0.0659
+                                                Root MSE          =     8.8373
+
+                                       (Std. err. adjusted for 51 clusters in statefip)
+---------------------------------------------------------------------------------------
+                      |               Robust
+                 wage | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+----------------------+----------------------------------------------------------------
+           unemp_cat3 |
+        Less than 4%  |          0  (base)
+          4% to 5.9%  |   1.505711   .3684262     4.09   0.000     .7657048    2.245716
+          6% or more  |   2.691796   .4042304     6.66   0.000     1.879875    3.503717
+                      |
+                  age |
+                  25  |          0  (base)
+                  26  |   .3256032   .3345682     0.97   0.335    -.3463969    .9976033
+                  27  |   1.125352   .3821793     2.94   0.005     .3577221    1.892982
+                  28  |    1.90463   .4228714     4.50   0.000     1.055268    2.753992
+                  29  |   2.947365   .5474337     5.38   0.000     1.847812    4.046918
+                  30  |    4.15705   .4295032     9.68   0.000     3.294368    5.019733
+                      |
+            race_cat6 |
+               White  |          0  (base)
+            Hispanic  |  -1.884232   .4316011    -4.37   0.000    -2.751128   -1.017335
+               Black  |  -2.153745   .3140822    -6.86   0.000    -2.784598   -1.522893
+               Asian  |   1.454537    .619405     2.35   0.023     .2104255    2.698648
+              Indian  |  -1.681608   1.092213    -1.54   0.130    -3.875382    .5121674
+          Other race  |  -.5722865    .580048    -0.99   0.329    -1.737347    .5927742
+                      |
+               female |  -.4472075   .3365225    -1.33   0.190    -1.123133    .2287177
+         population10 |   .0114605   .0022462     5.10   0.000     .0069488    .0159722
+                      |
+             statefip |
+             alabama  |          0  (base)
+              alaska  |   9.125007   .9543954     9.56   0.000     7.208048    11.04197
+             arizona  |  -2.007678   .2761058    -7.27   0.000    -2.562253   -1.453103
+            arkansas  |   1.907961   .4030262     4.73   0.000     1.098459    2.717463
+          california  |  -36.17469   6.820155    -5.30   0.000    -49.87337     -22.476
+            colorado  |   .2467436   .1649345     1.50   0.141    -.0845371    .5780242
+         connecticut  |   2.982054   .2956812    10.09   0.000     2.388161    3.575947
+            delaware  |   1.069846   .8241077     1.30   0.200    -.5854231    2.725115
+district of columbia  |   10.39587   1.051582     9.89   0.000     8.283705    12.50803
+             florida  |  -14.11481   2.828135    -4.99   0.000    -19.79529   -8.434336
+             georgia  |  -4.186813   .9960101    -4.20   0.000    -6.187358   -2.186268
+              hawaii  |   5.130567   .8096444     6.34   0.000     3.504348    6.756786
+               idaho  |   1.232559   .6548142     1.88   0.066    -.0826745    2.547792
+            illinois  |  -9.666046   1.741364    -5.55   0.000    -13.16368   -6.168413
+             indiana  |  -3.453165   .3929914    -8.79   0.000    -4.242512   -2.663819
+                iowa  |    1.66016    .369981     4.49   0.000     .9170309    2.403288
+              kansas  |   .4048363   .3893941     1.04   0.304    -.3772848    1.186957
+            kentucky  |  -.9077358   .1064518    -8.53   0.000     -1.12155   -.6939212
+           louisiana  |   .5617879   .0927605     6.06   0.000      .375473    .7481028
+               maine  |   2.293632   .6875941     3.34   0.002     .9125589    3.674706
+            maryland  |   2.518878   .2788697     9.03   0.000     1.958752    3.079004
+       massachusetts  |  -1.876552   .4394463    -4.27   0.000    -2.759206   -.9938977
+            michigan  |  -6.820612   1.145477    -5.95   0.000     -9.12137   -4.519854
+           minnesota  |  -1.250132   .1926552    -6.49   0.000    -1.637091   -.8631728
+         mississippi  |  -.7826619   .4899872    -1.60   0.116     -1.76683    .2015063
+            missouri  |  -3.309626   .2718126   -12.18   0.000    -3.855578   -2.763675
+             montana  |   9.344034   .8669995    10.78   0.000     7.602614    11.08545
+            nebraska  |   3.688272   .6882783     5.36   0.000     2.305825     5.07072
+              nevada  |   1.312849   .5454612     2.41   0.020     .2172578     2.40844
+       new hampshire  |   2.983796   .6999984     4.26   0.000     1.577808    4.389784
+          new jersey  |  -4.188622    .911244    -4.60   0.000    -6.018909   -2.358334
+          new mexico  |   1.090627   .6951535     1.57   0.123      -.30563    2.486884
+            new york  |  -16.26594    3.24124    -5.02   0.000    -22.77617   -9.755722
+      north carolina  |  -5.464713   .9011965    -6.06   0.000    -7.274819   -3.654606
+        north dakota  |   5.210979   .8509046     6.12   0.000     3.501887    6.920071
+                ohio  |  -8.307996   1.520868    -5.46   0.000    -11.36275   -5.253244
+            oklahoma  |  -1.269244   .2531037    -5.01   0.000    -1.777618   -.7608703
+              oregon  |  -.8693313   .3897106    -2.23   0.030    -1.652088   -.0865745
+        pennsylvania  |  -8.770577   1.798089    -4.88   0.000    -12.38215   -5.159008
+        rhode island  |   4.320977   .7784323     5.55   0.000      2.75745    5.884504
+      south carolina  |  -.5349791   .2200443    -2.43   0.019    -.9769511   -.0930071
+        south dakota  |   3.055457   .7868419     3.88   0.000     1.475038    4.635875
+           tennessee  |   -1.67089   .3274482    -5.10   0.000    -2.328589   -1.013191
+               texas  |  -20.83513   4.005842    -5.20   0.000     -28.8811   -12.78916
+                utah  |   1.780014   .4986568     3.57   0.001     .7784319    2.781595
+             vermont  |   3.451216   .8457365     4.08   0.000     1.752504    5.149928
+            virginia  |   .4439439   .7267492     0.61   0.544    -1.015775    1.903663
+          washington  |  -.8910136   .3859963    -2.31   0.025     -1.66631   -.1157172
+       west virginia  |   1.033596   .6826264     1.51   0.136    -.3374997    2.404691
+           wisconsin  |  -1.158542   .2436574    -4.75   0.000    -1.647943   -.6691419
+             wyoming  |   6.335322   .9303088     6.81   0.000     4.466742    8.203902
+                      |
+                _cons |   8.554294   1.291059     6.63   0.000     5.961125    11.14746
+---------------------------------------------------------------------------------------
+
+. *** significance test ***
+. test population10
+
+ ( 1)  population10 = 0
+
+       F(  1,    50) =   26.03
+            Prob > F =    0.0000
+
+. 
+. * (Model 3) Add state and birth-year fixed effects.
+. regress wage i.unemp_cat3 $rhs i.statefip i.year16, baselevels vce(cluster statefip)
+
+Linear regression                               Number of obs     =      9,888
+                                                F(27, 50)         =          .
+                                                Prob > F          =          .
+                                                R-squared         =     0.0854
+                                                Root MSE          =     8.7506
+
+                                       (Std. err. adjusted for 51 clusters in statefip)
+---------------------------------------------------------------------------------------
+                      |               Robust
+                 wage | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+----------------------+----------------------------------------------------------------
+           unemp_cat3 |
+        Less than 4%  |          0  (base)
+          4% to 5.9%  |   .6553581   .3868655     1.69   0.096    -.1216842      1.4324
+          6% or more  |   .6035419   .4423133     1.36   0.179    -.2848705    1.491954
+                      |
+                  age |
+                  25  |          0  (base)
+                  26  |   .4019179   .3227535     1.25   0.219    -.2463516    1.050187
+                  27  |   1.213122   .3592433     3.38   0.001     .4915602    1.934683
+                  28  |   2.044532   .3735525     5.47   0.000      1.29423    2.794834
+                  29  |   3.239477   .4946222     6.55   0.000     2.245999    4.232955
+                  30  |   4.606058   .3682465    12.51   0.000     3.866413    5.345703
+                      |
+            race_cat6 |
+               White  |          0  (base)
+            Hispanic  |  -1.943352   .4372641    -4.44   0.000    -2.821623   -1.065081
+               Black  |   -2.05675   .3222428    -6.38   0.000    -2.703993   -1.409506
+               Asian  |   1.335734   .5951306     2.24   0.029      .140379    2.531089
+              Indian  |  -1.898225   1.080295    -1.76   0.085    -4.068061    .2716119
+          Other race  |  -.7532372    .570136    -1.32   0.192    -1.898389    .3919147
+                      |
+               female |  -.5683919   .3398644    -1.67   0.101     -1.25103    .1142457
+         population10 |  -.0012994   .0021996    -0.59   0.557    -.0057175    .0031187
+                      |
+             statefip |
+             alabama  |          0  (base)
+              alaska  |   4.234354   .8650575     4.89   0.000     2.496835    5.971873
+             arizona  |  -.7441126   .2114587    -3.52   0.001     -1.16884   -.3193853
+            arkansas  |  -.6998268   .4133599    -1.69   0.097    -1.530085    .1304311
+          california  |   3.550706   6.630912     0.54   0.595    -9.767873    16.86928
+            colorado  |  -.0231429   .1611428    -0.14   0.886    -.3468078     .300522
+         connecticut  |   1.046842   .3417146     3.06   0.004     .3604884    1.733197
+            delaware  |   -3.83368   .8288216    -4.63   0.000    -5.498418   -2.168943
+district of columbia  |   6.499594   .8682876     7.49   0.000     4.755587    8.243601
+             florida  |    1.95218    2.73221     0.71   0.478    -3.535625    7.439985
+             georgia  |   1.093609   .9594612     1.14   0.260    -.8335253    3.020744
+              hawaii  |   1.048049   .8863448     1.18   0.243    -.7322267    2.828325
+               idaho  |  -2.842027   .6362909    -4.47   0.000    -4.120054   -1.563999
+            illinois  |    .804684    1.69867     0.47   0.638    -2.607195    4.216563
+             indiana  |  -1.678786   .3788609    -4.43   0.000     -2.43975   -.9178215
+                iowa  |  -1.062146   .3932032    -2.70   0.009    -1.851918   -.2723745
+              kansas  |  -2.153939   .3981116    -5.41   0.000    -2.953569   -1.354308
+            kentucky  |  -1.521605    .097875   -15.55   0.000    -1.718192   -1.325017
+           louisiana  |   .6641773   .0716245     9.27   0.000     .5203153    .8080393
+               maine  |   -2.14621   .7190959    -2.98   0.004    -3.590557   -.7018637
+            maryland  |   3.394056   .2666204    12.73   0.000     2.858533    3.929579
+       massachusetts  |   .2074477   .4040827     0.51   0.610    -.6041762    1.019072
+            michigan  |   .4155772   1.136272     0.37   0.716    -1.866692    2.697846
+           minnesota  |  -1.036527   .1842804    -5.62   0.000    -1.406665   -.6663884
+         mississippi  |  -2.631473   .4286703    -6.14   0.000    -3.492483   -1.770463
+            missouri  |  -2.011731   .2667781    -7.54   0.000     -2.54757   -1.475891
+             montana  |   4.221448   .9031427     4.67   0.000     2.407433    6.035464
+            nebraska  |  -1.201687   .7754039    -1.55   0.128    -2.759132    .3557571
+              nevada  |  -1.780507   .5658881    -3.15   0.003    -2.917127   -.6438873
+       new hampshire  |  -1.884878   .7304145    -2.58   0.013    -3.351958   -.4177969
+          new jersey  |   .7527499   .8397112     0.90   0.374    -.9338596     2.43936
+          new mexico  |  -1.565708   .7444353    -2.10   0.041     -3.06095   -.0704657
+            new york  |   2.444959   3.164627     0.77   0.443    -3.911382      8.8013
+      north carolina  |  -.1921389   .8882205    -0.22   0.830    -1.976182    1.591905
+        north dakota  |  -1.295389   .9096038    -1.42   0.161    -3.122382    .5316044
+                ohio  |   .5509782   1.509085     0.37   0.717    -2.480108    3.582064
+            oklahoma  |  -2.998178   .3140277    -9.55   0.000    -3.628922   -2.367435
+              oregon  |   -1.55005    .318627    -4.86   0.000    -2.190031   -.9100687
+        pennsylvania  |    1.13431   1.762739     0.64   0.523    -2.406256    4.674876
+        rhode island  |   .0012759   .7656541     0.00   0.999    -1.536586    1.539137
+      south carolina  |  -.6778397   .1468072    -4.62   0.000    -.9727107   -.3829688
+        south dakota  |   -2.80009   .8167928    -3.43   0.001    -4.440667   -1.159513
+           tennessee  |  -.1454615   .3058656    -0.48   0.636    -.7598107    .4688877
+               texas  |    2.30516   3.889774     0.59   0.556     -5.50768      10.118
+                utah  |  -1.420353   .5233494    -2.71   0.009    -2.471531   -.3691746
+             vermont  |  -1.733149   .8713925    -1.99   0.052    -3.483392     .017094
+            virginia  |   3.283282   .6839967     4.80   0.000     1.909435     4.65713
+          washington  |   1.432751   .3488369     4.11   0.000     .7320916    2.133411
+       west virginia  |  -1.290663    .587365    -2.20   0.033    -2.470421   -.1109059
+           wisconsin  |  -.2968986   .2280838    -1.30   0.199    -.7550184    .1612213
+             wyoming  |   .3821284   .9753189     0.39   0.697    -1.576857    2.341114
+                      |
+               year16 |
+                1996  |          0  (base)
+                1997  |   1.445546   .8001425     1.81   0.077    -.1615877    3.052679
+                1998  |   .9617065   .8373634     1.15   0.256    -.7201874      2.6436
+                1999  |   1.953637    .851526     2.29   0.026     .2432969    3.663977
+                2000  |   2.677648   .7353242     3.64   0.001     1.200706     4.15459
+                2001  |    3.51618   .6155425     5.71   0.000     2.279826    4.752533
+                2002  |   2.716759   .8242186     3.30   0.002     1.061268    4.372251
+                2003  |   2.707016   .8103166     3.34   0.002     1.079447    4.334585
+                2004  |   3.234218   .8003583     4.04   0.000     1.626651    4.841785
+                2005  |   4.085507   .7427288     5.50   0.000     2.593693    5.577322
+                2006  |   4.875095   .8413744     5.79   0.000     3.185145    6.565045
+                2007  |   5.291272   .7950789     6.66   0.000     3.694309    6.888235
+                2008  |   4.967179   .8189895     6.07   0.000      3.32219    6.612168
+                2009  |   7.210956    .877242     8.22   0.000     5.448963    8.972948
+                2010  |   7.464409   .9159374     8.15   0.000     5.624695    9.304124
+                      |
+                _cons |   11.32141   1.497301     7.56   0.000     8.313992    14.32883
+---------------------------------------------------------------------------------------
+
+. *** significance test ***
+. test population10
+
+ ( 1)  population10 = 0
+
+       F(  1,    50) =    0.35
+            Prob > F =    0.5574
+
+. 
+. 
+. *** compare model 3 with and without state population ***
+. regress wage i.unemp_cat3 i.age i.race_cat6 female i.statefip i.year16 population10, baselevels vce(cluster statefip)
+
+Linear regression                               Number of obs     =      9,888
+                                                F(27, 50)         =          .
+                                                Prob > F          =          .
+                                                R-squared         =     0.0854
+                                                Root MSE          =     8.7506
+
+                                       (Std. err. adjusted for 51 clusters in statefip)
+---------------------------------------------------------------------------------------
+                      |               Robust
+                 wage | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+----------------------+----------------------------------------------------------------
+           unemp_cat3 |
+        Less than 4%  |          0  (base)
+          4% to 5.9%  |   .6553581   .3868655     1.69   0.096    -.1216842      1.4324
+          6% or more  |   .6035419   .4423133     1.36   0.179    -.2848705    1.491954
+                      |
+                  age |
+                  25  |          0  (base)
+                  26  |   .4019179   .3227535     1.25   0.219    -.2463516    1.050187
+                  27  |   1.213122   .3592433     3.38   0.001     .4915602    1.934683
+                  28  |   2.044532   .3735525     5.47   0.000      1.29423    2.794834
+                  29  |   3.239477   .4946222     6.55   0.000     2.245999    4.232955
+                  30  |   4.606058   .3682465    12.51   0.000     3.866413    5.345703
+                      |
+            race_cat6 |
+               White  |          0  (base)
+            Hispanic  |  -1.943352   .4372641    -4.44   0.000    -2.821623   -1.065081
+               Black  |   -2.05675   .3222428    -6.38   0.000    -2.703993   -1.409506
+               Asian  |   1.335734   .5951306     2.24   0.029      .140379    2.531089
+              Indian  |  -1.898225   1.080295    -1.76   0.085    -4.068061    .2716119
+          Other race  |  -.7532372    .570136    -1.32   0.192    -1.898389    .3919147
+                      |
+               female |  -.5683919   .3398644    -1.67   0.101     -1.25103    .1142457
+                      |
+             statefip |
+             alabama  |          0  (base)
+              alaska  |   4.234354   .8650575     4.89   0.000     2.496835    5.971873
+             arizona  |  -.7441126   .2114587    -3.52   0.001     -1.16884   -.3193853
+            arkansas  |  -.6998268   .4133599    -1.69   0.097    -1.530085    .1304311
+          california  |   3.550706   6.630912     0.54   0.595    -9.767873    16.86928
+            colorado  |  -.0231429   .1611428    -0.14   0.886    -.3468078     .300522
+         connecticut  |   1.046842   .3417146     3.06   0.004     .3604884    1.733197
+            delaware  |   -3.83368   .8288216    -4.63   0.000    -5.498418   -2.168943
+district of columbia  |   6.499594   .8682876     7.49   0.000     4.755587    8.243601
+             florida  |    1.95218    2.73221     0.71   0.478    -3.535625    7.439985
+             georgia  |   1.093609   .9594612     1.14   0.260    -.8335253    3.020744
+              hawaii  |   1.048049   .8863448     1.18   0.243    -.7322267    2.828325
+               idaho  |  -2.842027   .6362909    -4.47   0.000    -4.120054   -1.563999
+            illinois  |    .804684    1.69867     0.47   0.638    -2.607195    4.216563
+             indiana  |  -1.678786   .3788609    -4.43   0.000     -2.43975   -.9178215
+                iowa  |  -1.062146   .3932032    -2.70   0.009    -1.851918   -.2723745
+              kansas  |  -2.153939   .3981116    -5.41   0.000    -2.953569   -1.354308
+            kentucky  |  -1.521605    .097875   -15.55   0.000    -1.718192   -1.325017
+           louisiana  |   .6641773   .0716245     9.27   0.000     .5203153    .8080393
+               maine  |   -2.14621   .7190959    -2.98   0.004    -3.590557   -.7018637
+            maryland  |   3.394056   .2666204    12.73   0.000     2.858533    3.929579
+       massachusetts  |   .2074477   .4040827     0.51   0.610    -.6041762    1.019072
+            michigan  |   .4155772   1.136272     0.37   0.716    -1.866692    2.697846
+           minnesota  |  -1.036527   .1842804    -5.62   0.000    -1.406665   -.6663884
+         mississippi  |  -2.631473   .4286703    -6.14   0.000    -3.492483   -1.770463
+            missouri  |  -2.011731   .2667781    -7.54   0.000     -2.54757   -1.475891
+             montana  |   4.221448   .9031427     4.67   0.000     2.407433    6.035464
+            nebraska  |  -1.201687   .7754039    -1.55   0.128    -2.759132    .3557571
+              nevada  |  -1.780507   .5658881    -3.15   0.003    -2.917127   -.6438873
+       new hampshire  |  -1.884878   .7304145    -2.58   0.013    -3.351958   -.4177969
+          new jersey  |   .7527499   .8397112     0.90   0.374    -.9338596     2.43936
+          new mexico  |  -1.565708   .7444353    -2.10   0.041     -3.06095   -.0704657
+            new york  |   2.444959   3.164627     0.77   0.443    -3.911382      8.8013
+      north carolina  |  -.1921389   .8882205    -0.22   0.830    -1.976182    1.591905
+        north dakota  |  -1.295389   .9096038    -1.42   0.161    -3.122382    .5316044
+                ohio  |   .5509782   1.509085     0.37   0.717    -2.480108    3.582064
+            oklahoma  |  -2.998178   .3140277    -9.55   0.000    -3.628922   -2.367435
+              oregon  |   -1.55005    .318627    -4.86   0.000    -2.190031   -.9100687
+        pennsylvania  |    1.13431   1.762739     0.64   0.523    -2.406256    4.674876
+        rhode island  |   .0012759   .7656541     0.00   0.999    -1.536586    1.539137
+      south carolina  |  -.6778397   .1468072    -4.62   0.000    -.9727107   -.3829688
+        south dakota  |   -2.80009   .8167928    -3.43   0.001    -4.440667   -1.159513
+           tennessee  |  -.1454615   .3058656    -0.48   0.636    -.7598107    .4688877
+               texas  |    2.30516   3.889774     0.59   0.556     -5.50768      10.118
+                utah  |  -1.420353   .5233494    -2.71   0.009    -2.471531   -.3691746
+             vermont  |  -1.733149   .8713925    -1.99   0.052    -3.483392     .017094
+            virginia  |   3.283282   .6839967     4.80   0.000     1.909435     4.65713
+          washington  |   1.432751   .3488369     4.11   0.000     .7320916    2.133411
+       west virginia  |  -1.290663    .587365    -2.20   0.033    -2.470421   -.1109059
+           wisconsin  |  -.2968986   .2280838    -1.30   0.199    -.7550184    .1612213
+             wyoming  |   .3821284   .9753189     0.39   0.697    -1.576857    2.341114
+                      |
+               year16 |
+                1996  |          0  (base)
+                1997  |   1.445546   .8001425     1.81   0.077    -.1615877    3.052679
+                1998  |   .9617065   .8373634     1.15   0.256    -.7201874      2.6436
+                1999  |   1.953637    .851526     2.29   0.026     .2432969    3.663977
+                2000  |   2.677648   .7353242     3.64   0.001     1.200706     4.15459
+                2001  |    3.51618   .6155425     5.71   0.000     2.279826    4.752533
+                2002  |   2.716759   .8242186     3.30   0.002     1.061268    4.372251
+                2003  |   2.707016   .8103166     3.34   0.002     1.079447    4.334585
+                2004  |   3.234218   .8003583     4.04   0.000     1.626651    4.841785
+                2005  |   4.085507   .7427288     5.50   0.000     2.593693    5.577322
+                2006  |   4.875095   .8413744     5.79   0.000     3.185145    6.565045
+                2007  |   5.291272   .7950789     6.66   0.000     3.694309    6.888235
+                2008  |   4.967179   .8189895     6.07   0.000      3.32219    6.612168
+                2009  |   7.210956    .877242     8.22   0.000     5.448963    8.972948
+                2010  |   7.464409   .9159374     8.15   0.000     5.624695    9.304124
+                      |
+         population10 |  -.0012994   .0021996    -0.59   0.557    -.0057175    .0031187
+                _cons |   11.32141   1.497301     7.56   0.000     8.313992    14.32883
+---------------------------------------------------------------------------------------
+
+. *** without ***
+. regress wage i.unemp_cat3 i.age i.race_cat6 female i.statefip i.year16, baselevels vce(cluster statefip)
+
+Linear regression                               Number of obs     =      9,888
+                                                F(26, 50)         =          .
+                                                Prob > F          =          .
+                                                R-squared         =     0.0853
+                                                Root MSE          =     8.7504
+
+                                       (Std. err. adjusted for 51 clusters in statefip)
+---------------------------------------------------------------------------------------
+                      |               Robust
+                 wage | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+----------------------+----------------------------------------------------------------
+           unemp_cat3 |
+        Less than 4%  |          0  (base)
+          4% to 5.9%  |   .7153926    .388115     1.84   0.071    -.0641594    1.494945
+          6% or more  |   .6798037   .4604319     1.48   0.146     -.245001    1.604608
+                      |
+                  age |
+                  25  |          0  (base)
+                  26  |   .4021103   .3229683     1.25   0.219    -.2465907    1.050811
+                  27  |   1.216452   .3581902     3.40   0.001     .4970056    1.935898
+                  28  |   2.049073   .3684902     5.56   0.000     1.308939    2.789208
+                  29  |   3.241184   .4938398     6.56   0.000     2.249278     4.23309
+                  30  |   4.607275   .3674438    12.54   0.000     3.869242    5.345308
+                      |
+            race_cat6 |
+               White  |          0  (base)
+            Hispanic  |  -1.945288    .436199    -4.46   0.000     -2.82142   -1.069157
+               Black  |  -2.058868   .3225078    -6.38   0.000    -2.706644   -1.411092
+               Asian  |   1.341386   .5963816     2.25   0.029     .1435185    2.539254
+              Indian  |  -1.892779   1.081196    -1.75   0.086    -4.064425    .2788665
+          Other race  |  -.7474242   .5680483    -1.32   0.194    -1.888383    .3935344
+                      |
+               female |  -.5704536   .3402024    -1.68   0.100     -1.25377     .112863
+                      |
+             statefip |
+             alabama  |          0  (base)
+              alaska  |   4.757045   .2088624    22.78   0.000     4.337532    5.176557
+             arizona  |  -.8854253   .1303861    -6.79   0.000    -1.147313   -.6235371
+            arkansas  |  -.4548966   .0649322    -7.01   0.000    -.5853168   -.3244764
+          california  |  -.4592191   .2704793    -1.70   0.096    -1.002493    .0840545
+            colorado  |  -.0048533   .1596563    -0.03   0.976    -.3255324    .3158257
+         connecticut  |   1.213141   .1063713    11.40   0.000     .9994883    1.426794
+            delaware  |  -3.323747   .2540909   -13.08   0.000    -3.834104   -2.813391
+district of columbia  |   6.993334   .1735977    40.28   0.000     6.644653    7.342015
+             florida  |    .318302   .1462637     2.18   0.034     .0245227    .6120814
+             georgia  |    .546471   .1060084     5.15   0.000     .3335469     .759395
+              hawaii  |   1.479502   .3347517     4.42   0.000     .8071329     2.15187
+               idaho  |  -2.423164   .1531208   -15.83   0.000    -2.730716   -2.115612
+            illinois  |  -.2331617   .1022788    -2.28   0.027    -.4385946   -.0277287
+             indiana  |   -1.87834   .0910943   -20.62   0.000    -2.061308   -1.695371
+                iowa  |  -.8165911   .2350919    -3.47   0.001    -1.288787   -.3443951
+              kansas  |  -1.907924    .091753   -20.79   0.000    -2.092215   -1.723633
+            kentucky  |  -1.461993   .0626971   -23.32   0.000    -1.587924   -1.336062
+           louisiana  |   .6761205   .0605461    11.17   0.000     .5545101    .7977309
+               maine  |  -1.705761   .1300171   -13.12   0.000    -1.966908   -1.444614
+            maryland  |   3.287674   .1399283    23.50   0.000      3.00662    3.568728
+       massachusetts  |   -.015108   .1464899    -0.10   0.918    -.3093415    .2791256
+            michigan  |   -.275684   .1543785    -1.79   0.080    -.5857623    .0343943
+           minnesota  |  -1.081021   .1515531    -7.13   0.000    -1.385425   -.7766181
+         mississippi  |   -2.41025   .1236581   -19.49   0.000    -2.658625   -2.161876
+            missouri  |   -2.15261    .083105   -25.90   0.000    -2.319531   -1.985689
+             montana  |    4.71371   .1329287    35.46   0.000     4.446715    4.980705
+            nebraska  |  -.7698586   .3153968    -2.44   0.018    -1.403352   -.1363655
+              nevada  |  -1.480598   .1513666    -9.78   0.000    -1.784627    -1.17657
+       new hampshire  |  -1.411892   .2844781    -4.96   0.000    -1.983283   -.8405005
+          new jersey  |   .2388652   .1031622     2.32   0.025     .0316579    .4460725
+          new mexico  |  -1.234354    .290508    -4.25   0.000    -1.817856   -.6508513
+            new york  |   .5561858    .080348     6.92   0.000     .3948021    .7175695
+      north carolina  |  -.7121722   .1084672    -6.57   0.000     -.930035   -.4943094
+        north dakota  |  -.7135045   .4111656    -1.74   0.089    -1.539355    .1123459
+                ohio  |  -.3384368   .0637064    -5.31   0.000     -.466395   -.2104787
+            oklahoma  |  -2.836028   .2189785   -12.95   0.000    -3.275859   -2.396197
+              oregon  |  -1.420544   .1392073   -10.20   0.000     -1.70015   -1.140938
+        pennsylvania  |   .1161373   .0616001     1.89   0.065    -.0075901    .2398647
+        rhode island  |   .4434465   .0839782     5.28   0.000     .2747713    .6121217
+      south carolina  |  -.6318218   .1094336    -5.77   0.000    -.8516256    -.412018
+        south dakota  |  -2.264122   .3550498    -6.38   0.000     -2.97726   -1.550983
+           tennessee  |  -.3131872   .0683732    -4.58   0.000    -.4505188   -.1758556
+               texas  |  -.0398646   .1611268    -0.25   0.806    -.3634973     .283768
+                utah  |  -1.115965    .174572    -6.39   0.000    -1.466603   -.7653268
+             vermont  |  -1.207248   .2295002    -5.26   0.000    -1.668212   -.7462831
+            virginia  |   2.952481   .2725407    10.83   0.000     2.405067    3.499895
+          washington  |   1.220012   .1067438    11.43   0.000      1.00561    1.434413
+       west virginia  |  -.9733975   .1509658    -6.45   0.000    -1.276621   -.6701737
+           wisconsin  |  -.4030752   .0910812    -4.43   0.000    -.5860171   -.2201333
+             wyoming  |   .9526013   .2844952     3.35   0.002     .3811758    1.524027
+                      |
+               year16 |
+                1996  |          0  (base)
+                1997  |   1.432018   .8205258     1.75   0.087     -.216057    3.080092
+                1998  |   .9391996   .8523686     1.10   0.276    -.7728332    2.651232
+                1999  |   1.918123   .8934365     2.15   0.037     .1236035    3.712643
+                2000  |   2.623102   .7769973     3.38   0.001     1.062457    4.183747
+                2001  |   3.416392    .635153     5.38   0.000      2.14065    4.692134
+                2002  |   2.585099   .9203723     2.81   0.007      .736477    4.433722
+                2003  |   2.555046   .8923358     2.86   0.006      .762737    4.347355
+                2004  |   3.072475   .8928274     3.44   0.001     1.279179    4.865772
+                2005  |   3.913286    .839731     4.66   0.000     2.226636    5.599935
+                2006  |   4.690724    .947799     4.95   0.000     2.787013    6.594434
+                2007  |   5.092472   .8598638     5.92   0.000     3.365385    6.819559
+                2008  |   4.735672   .9610258     4.93   0.000     2.805395    6.665949
+                2009  |   6.951733     .95117     7.31   0.000     5.041252    8.862214
+                2010  |     7.1856   1.111172     6.47   0.000     4.953745    9.417456
+                      |
+                _cons |   10.81651   .8625008    12.54   0.000     9.084131     12.5489
+---------------------------------------------------------------------------------------
+
+. 
+. *(ii)*
+. *Model 3 with categories
+. regress wage i.unemp_cat3 i.age i.race_cat6 female population10 i.statefip i.year16, baselevels vce(cluster statefip)
+
+Linear regression                               Number of obs     =      9,888
+                                                F(27, 50)         =          .
+                                                Prob > F          =          .
+                                                R-squared         =     0.0854
+                                                Root MSE          =     8.7506
+
+                                       (Std. err. adjusted for 51 clusters in statefip)
+---------------------------------------------------------------------------------------
+                      |               Robust
+                 wage | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+----------------------+----------------------------------------------------------------
+           unemp_cat3 |
+        Less than 4%  |          0  (base)
+          4% to 5.9%  |   .6553581   .3868655     1.69   0.096    -.1216842      1.4324
+          6% or more  |   .6035419   .4423133     1.36   0.179    -.2848705    1.491954
+                      |
+                  age |
+                  25  |          0  (base)
+                  26  |   .4019179   .3227535     1.25   0.219    -.2463516    1.050187
+                  27  |   1.213122   .3592433     3.38   0.001     .4915602    1.934683
+                  28  |   2.044532   .3735525     5.47   0.000      1.29423    2.794834
+                  29  |   3.239477   .4946222     6.55   0.000     2.245999    4.232955
+                  30  |   4.606058   .3682465    12.51   0.000     3.866413    5.345703
+                      |
+            race_cat6 |
+               White  |          0  (base)
+            Hispanic  |  -1.943352   .4372641    -4.44   0.000    -2.821623   -1.065081
+               Black  |   -2.05675   .3222428    -6.38   0.000    -2.703993   -1.409506
+               Asian  |   1.335734   .5951306     2.24   0.029      .140379    2.531089
+              Indian  |  -1.898225   1.080295    -1.76   0.085    -4.068061    .2716119
+          Other race  |  -.7532372    .570136    -1.32   0.192    -1.898389    .3919147
+                      |
+               female |  -.5683919   .3398644    -1.67   0.101     -1.25103    .1142457
+         population10 |  -.0012994   .0021996    -0.59   0.557    -.0057175    .0031187
+                      |
+             statefip |
+             alabama  |          0  (base)
+              alaska  |   4.234354   .8650575     4.89   0.000     2.496835    5.971873
+             arizona  |  -.7441126   .2114587    -3.52   0.001     -1.16884   -.3193853
+            arkansas  |  -.6998268   .4133599    -1.69   0.097    -1.530085    .1304311
+          california  |   3.550706   6.630912     0.54   0.595    -9.767873    16.86928
+            colorado  |  -.0231429   .1611428    -0.14   0.886    -.3468078     .300522
+         connecticut  |   1.046842   .3417146     3.06   0.004     .3604884    1.733197
+            delaware  |   -3.83368   .8288216    -4.63   0.000    -5.498418   -2.168943
+district of columbia  |   6.499594   .8682876     7.49   0.000     4.755587    8.243601
+             florida  |    1.95218    2.73221     0.71   0.478    -3.535625    7.439985
+             georgia  |   1.093609   .9594612     1.14   0.260    -.8335253    3.020744
+              hawaii  |   1.048049   .8863448     1.18   0.243    -.7322267    2.828325
+               idaho  |  -2.842027   .6362909    -4.47   0.000    -4.120054   -1.563999
+            illinois  |    .804684    1.69867     0.47   0.638    -2.607195    4.216563
+             indiana  |  -1.678786   .3788609    -4.43   0.000     -2.43975   -.9178215
+                iowa  |  -1.062146   .3932032    -2.70   0.009    -1.851918   -.2723745
+              kansas  |  -2.153939   .3981116    -5.41   0.000    -2.953569   -1.354308
+            kentucky  |  -1.521605    .097875   -15.55   0.000    -1.718192   -1.325017
+           louisiana  |   .6641773   .0716245     9.27   0.000     .5203153    .8080393
+               maine  |   -2.14621   .7190959    -2.98   0.004    -3.590557   -.7018637
+            maryland  |   3.394056   .2666204    12.73   0.000     2.858533    3.929579
+       massachusetts  |   .2074477   .4040827     0.51   0.610    -.6041762    1.019072
+            michigan  |   .4155772   1.136272     0.37   0.716    -1.866692    2.697846
+           minnesota  |  -1.036527   .1842804    -5.62   0.000    -1.406665   -.6663884
+         mississippi  |  -2.631473   .4286703    -6.14   0.000    -3.492483   -1.770463
+            missouri  |  -2.011731   .2667781    -7.54   0.000     -2.54757   -1.475891
+             montana  |   4.221448   .9031427     4.67   0.000     2.407433    6.035464
+            nebraska  |  -1.201687   .7754039    -1.55   0.128    -2.759132    .3557571
+              nevada  |  -1.780507   .5658881    -3.15   0.003    -2.917127   -.6438873
+       new hampshire  |  -1.884878   .7304145    -2.58   0.013    -3.351958   -.4177969
+          new jersey  |   .7527499   .8397112     0.90   0.374    -.9338596     2.43936
+          new mexico  |  -1.565708   .7444353    -2.10   0.041     -3.06095   -.0704657
+            new york  |   2.444959   3.164627     0.77   0.443    -3.911382      8.8013
+      north carolina  |  -.1921389   .8882205    -0.22   0.830    -1.976182    1.591905
+        north dakota  |  -1.295389   .9096038    -1.42   0.161    -3.122382    .5316044
+                ohio  |   .5509782   1.509085     0.37   0.717    -2.480108    3.582064
+            oklahoma  |  -2.998178   .3140277    -9.55   0.000    -3.628922   -2.367435
+              oregon  |   -1.55005    .318627    -4.86   0.000    -2.190031   -.9100687
+        pennsylvania  |    1.13431   1.762739     0.64   0.523    -2.406256    4.674876
+        rhode island  |   .0012759   .7656541     0.00   0.999    -1.536586    1.539137
+      south carolina  |  -.6778397   .1468072    -4.62   0.000    -.9727107   -.3829688
+        south dakota  |   -2.80009   .8167928    -3.43   0.001    -4.440667   -1.159513
+           tennessee  |  -.1454615   .3058656    -0.48   0.636    -.7598107    .4688877
+               texas  |    2.30516   3.889774     0.59   0.556     -5.50768      10.118
+                utah  |  -1.420353   .5233494    -2.71   0.009    -2.471531   -.3691746
+             vermont  |  -1.733149   .8713925    -1.99   0.052    -3.483392     .017094
+            virginia  |   3.283282   .6839967     4.80   0.000     1.909435     4.65713
+          washington  |   1.432751   .3488369     4.11   0.000     .7320916    2.133411
+       west virginia  |  -1.290663    .587365    -2.20   0.033    -2.470421   -.1109059
+           wisconsin  |  -.2968986   .2280838    -1.30   0.199    -.7550184    .1612213
+             wyoming  |   .3821284   .9753189     0.39   0.697    -1.576857    2.341114
+                      |
+               year16 |
+                1996  |          0  (base)
+                1997  |   1.445546   .8001425     1.81   0.077    -.1615877    3.052679
+                1998  |   .9617065   .8373634     1.15   0.256    -.7201874      2.6436
+                1999  |   1.953637    .851526     2.29   0.026     .2432969    3.663977
+                2000  |   2.677648   .7353242     3.64   0.001     1.200706     4.15459
+                2001  |    3.51618   .6155425     5.71   0.000     2.279826    4.752533
+                2002  |   2.716759   .8242186     3.30   0.002     1.061268    4.372251
+                2003  |   2.707016   .8103166     3.34   0.002     1.079447    4.334585
+                2004  |   3.234218   .8003583     4.04   0.000     1.626651    4.841785
+                2005  |   4.085507   .7427288     5.50   0.000     2.593693    5.577322
+                2006  |   4.875095   .8413744     5.79   0.000     3.185145    6.565045
+                2007  |   5.291272   .7950789     6.66   0.000     3.694309    6.888235
+                2008  |   4.967179   .8189895     6.07   0.000      3.32219    6.612168
+                2009  |   7.210956    .877242     8.22   0.000     5.448963    8.972948
+                2010  |   7.464409   .9159374     8.15   0.000     5.624695    9.304124
+                      |
+                _cons |   11.32141   1.497301     7.56   0.000     8.313992    14.32883
+---------------------------------------------------------------------------------------
+
+. test 2.unemp_cat3 3.unemp_cat3
+
+ ( 1)  2.unemp_cat3 = 0
+ ( 2)  3.unemp_cat3 = 0
+
+       F(  2,    50) =    1.47
+            Prob > F =    0.2401
+
+. 
+. *Model 3 with a continuous variable
+. regress wage unemployment_rate i.age i.race_cat6 female population10 i.statefip i.year16, baselevels vce(cluster statefip)
+
+Linear regression                               Number of obs     =      9,888
+                                                F(26, 50)         =          .
+                                                Prob > F          =          .
+                                                R-squared         =     0.0854
+                                                Root MSE          =       8.75
+
+                                       (Std. err. adjusted for 51 clusters in statefip)
+---------------------------------------------------------------------------------------
+                      |               Robust
+                 wage | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+----------------------+----------------------------------------------------------------
+    unemployment_rate |   .2357537   .0892184     2.64   0.011     .0565532    .4149541
+                      |
+                  age |
+                  25  |          0  (base)
+                  26  |   .3925121    .321783     1.22   0.228    -.2538081    1.038832
+                  27  |   1.210125   .3592379     3.37   0.001     .4885745    1.931676
+                  28  |   2.035492   .3716268     5.48   0.000     1.289057    2.781926
+                  29  |   3.231837   .4932814     6.55   0.000     2.241052    4.222622
+                  30  |   4.608955   .3683681    12.51   0.000     3.869066    5.348844
+                      |
+            race_cat6 |
+               White  |          0  (base)
+            Hispanic  |  -1.936734   .4362453    -4.44   0.000    -2.812958   -1.060509
+               Black  |   -2.06029   .3290977    -6.26   0.000    -2.721302   -1.399278
+               Asian  |   1.332282    .598692     2.23   0.031     .1297737     2.53479
+              Indian  |  -1.858691   1.058857    -1.76   0.085    -3.985467    .2680849
+          Other race  |  -.7598262   .5727342    -1.33   0.191    -1.910197    .3905443
+                      |
+               female |  -.5748943   .3392678    -1.69   0.096    -1.256334    .1065451
+         population10 |  -.0014618   .0020217    -0.72   0.473    -.0055225    .0025989
+                      |
+             statefip |
+             alabama  |          0  (base)
+              alaska  |   3.998248   .7360113     5.43   0.000     2.519926     5.47657
+             arizona  |  -.7783318   .1826102    -4.26   0.000    -1.145115   -.4115485
+            arkansas  |  -.6737498   .4000964    -1.68   0.098    -1.477367    .1298675
+          california  |   3.805153    6.10416     0.62   0.536    -8.455413    16.06572
+            colorado  |  -.0476451   .1209599    -0.39   0.695    -.2906002    .1953099
+         connecticut  |   1.080972    .341621     3.16   0.003     .3948064    1.767138
+            delaware  |  -3.800693   .7937027    -4.79   0.000    -5.394891   -2.206494
+district of columbia  |   6.116053   .7144098     8.56   0.000     4.681119    7.550988
+             florida  |   2.044563    2.48587     0.82   0.415    -2.948453    7.037579
+             georgia  |   1.131368   .8699665     1.30   0.199    -.6160111    2.878747
+              hawaii  |   1.100246   .8670592     1.27   0.210    -.6412939    2.841786
+               idaho  |  -2.829873   .6053399    -4.67   0.000    -4.045734   -1.614012
+            illinois  |   .8191523   1.576816     0.52   0.606    -2.347976    3.986281
+             indiana  |  -1.717746   .3421347    -5.02   0.000    -2.404944   -1.030548
+                iowa  |  -.9969568   .3659664    -2.72   0.009    -1.732022   -.2618916
+              kansas  |  -2.126193    .392235    -5.42   0.000     -2.91402   -1.338366
+            kentucky  |  -1.631689   .0759018   -21.50   0.000    -1.784143   -1.479236
+           louisiana  |   .6508419   .0569365    11.43   0.000     .5364816    .7652022
+               maine  |  -2.112991   .6686468    -3.16   0.003    -3.456008   -.7699747
+            maryland  |    3.52901   .2180493    16.18   0.000     3.091045    3.966975
+       massachusetts  |    .229293   .3390618     0.68   0.502    -.4517326    .9103186
+            michigan  |   .0225606   1.135609     0.02   0.984    -2.258376    2.303498
+           minnesota  |  -.9390106   .1375934    -6.82   0.000    -1.215375   -.6626462
+         mississippi  |  -2.908198   .3536902    -8.22   0.000    -3.618605    -2.19779
+            missouri  |  -2.036649   .2493822    -8.17   0.000    -2.537548    -1.53575
+             montana  |   4.250794   .8631044     4.93   0.000     2.517198     5.98439
+            nebraska  |  -1.100266   .7761704    -1.42   0.163    -2.659251    .4587179
+              nevada  |  -1.951156   .5316695    -3.67   0.001    -3.019046   -.8832667
+       new hampshire  |  -1.896724   .6886093    -2.75   0.008    -3.279837   -.5136119
+          new jersey  |   .8571709   .7453078     1.15   0.256    -.6398239    2.354166
+          new mexico  |   -1.63589    .703054    -2.33   0.024    -3.048016   -.2237649
+            new york  |   2.683356   2.905456     0.92   0.360    -3.152423    8.519136
+      north carolina  |  -.2999558   .8327339    -0.36   0.720    -1.972551    1.372639
+        north dakota  |   -1.28868   .8560398    -1.51   0.139    -3.008086    .4307268
+                ohio  |   .5665799   1.412226     0.40   0.690    -2.269959    3.403119
+            oklahoma  |  -2.848497     .32201    -8.85   0.000    -3.495273   -2.201721
+              oregon  |  -1.894287    .250798    -7.55   0.000     -2.39803   -1.390545
+        pennsylvania  |   1.354518   1.607666     0.84   0.403    -1.874574    4.583609
+        rhode island  |  -.0776293   .7021064    -0.11   0.912    -1.487852    1.332593
+      south carolina  |  -.9743824   .1192017    -8.17   0.000    -1.213806   -.7349587
+        south dakota  |  -2.624477   .8031224    -3.27   0.002    -4.237595   -1.011358
+           tennessee  |  -.1875847   .2830904    -0.66   0.511    -.7561885     .381019
+               texas  |   2.641926   3.545058     0.75   0.460    -4.478533    9.762385
+                utah  |  -1.449862   .4948662    -2.93   0.005     -2.44383   -.4558934
+             vermont  |  -1.797481   .8038544    -2.24   0.030     -3.41207   -.1828919
+            virginia  |   3.362805   .5571466     6.04   0.000     2.243743    4.481867
+          washington  |   1.322505   .3450839     3.83   0.000     .6293833    2.015626
+       west virginia  |  -1.460161   .4812287    -3.03   0.004    -2.426737   -.4935842
+           wisconsin  |  -.2627814   .1867972    -1.41   0.166    -.6379748    .1124119
+             wyoming  |   .2145187   .9080878     0.24   0.814    -1.609429    2.038467
+                      |
+               year16 |
+                1996  |          0  (base)
+                1997  |   1.425853   .8368402     1.70   0.095      -.25499    3.106696
+                1998  |   1.030224   .8788625     1.17   0.247    -.7350229    2.795472
+                1999  |   2.015098   .9688862     2.08   0.043     .0690327    3.961163
+                2000  |   2.753932   .8607989     3.20   0.002     1.024967    4.482898
+                2001  |   3.628368   .6555622     5.53   0.000     2.311632    4.945103
+                2002  |   2.610709   .8225405     3.17   0.003     .9585874     4.26283
+                2003  |   2.568059   .7794407     3.29   0.002     1.002507    4.133612
+                2004  |   3.186907   .7971569     4.00   0.000      1.58577    4.788044
+                2005  |   4.134302   .7777504     5.32   0.000     2.572145     5.69646
+                2006  |   5.007391    .884228     5.66   0.000     3.231367    6.783415
+                2007  |   5.419157   .7892105     6.87   0.000     3.833981    7.004333
+                2008  |   4.836104   .8051657     6.01   0.000     3.218881    6.453327
+                2009  |    6.25748    .860731     7.27   0.000     4.528651    7.986309
+                2010  |   6.429449   .8984891     7.16   0.000      4.62478    8.234117
+                      |
+                _cons |   10.81332   1.685104     6.42   0.000     7.428692    14.19795
+---------------------------------------------------------------------------------------
+
+. test unemployment_rate
+
+ ( 1)  unemployment_rate = 0
+
+       F(  1,    50) =    6.98
+            Prob > F =    0.0110
+
+. 
+end of do-file
+
+. exit, clear

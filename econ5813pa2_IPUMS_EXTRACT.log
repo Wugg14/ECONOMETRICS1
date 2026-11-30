@@ -1,8 +1,8 @@
------------------------------------------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
       name:  <unnamed>
        log:  /home/mark/Desktop/Stata Projects/ECONOMETRICS1/econ5813pa2_IPUMS_EXTRACT.log
   log type:  text
- opened on:  17 Sep 2025, 13:36:57
+ opened on:  17 Sep 2025, 12:00:29
 
 . set more off
 
@@ -135,77 +135,16 @@ Sorted by:
      Note: Dataset has changed since last saved.
 
 . 
-. 
-. *****************
-. *** Question 1 ***
-. *****************
-. 
-. *************
-. *** Q1 A. ***
-. *************
-. *** Recreate Weeks Worked for this Calculation***
-. generate weeksworked = .
-(76,680 missing values generated)
-
-. replace weeksworked = 7 if wkswork2==1
-(1,492 real changes made)
-
-. replace weeksworked = 20 if wkswork2==2
-(1,351 real changes made)
-
-. replace weeksworked = 33 if wkswork2==3
-(1,768 real changes made)
-
-. replace weeksworked = 43.5 if wkswork2==4
-(2,244 real changes made)
-
-. replace weeksworked = 48.5 if wkswork2==5
-(1,047 real changes made)
-
-. replace weeksworked = 51 if wkswork2==6
-(68,778 real changes made)
-
-. label variable weeksworked "Weeks worked"
-
-. tab weeksworked, missing
-
-      Weeks |
-     worked |      Freq.     Percent        Cum.
-------------+-----------------------------------
-          7 |      1,492        1.95        1.95
-         20 |      1,351        1.76        3.71
-         33 |      1,768        2.31        6.01
-       43.5 |      2,244        2.93        8.94
-       48.5 |      1,047        1.37       10.31
-         51 |     68,778       89.69      100.00
-------------+-----------------------------------
-      Total |     76,680      100.00
-
-. assert inlist(weeksworked,7,20,33,43.5,48.5,51)==1 & r(r)==6
-
-. 
-. generate wage = 0
-
-. replace wage = incwage / (uhrswork * weeksworked)
-(76,167 real changes made)
-
-. label variable wage "Wage Calculation"
-
-. 
-. *************
-. *** Q1 B. ***
-. *************
+. *** Female Variable ***
 . generate female = 0
 
 . replace female = 1 if sex == 2
 (26,414 real changes made)
 
-. label variable wage "Female Dummy Variable"
+. label variable female "Female Dummy Variable"
 
 . 
-. *************
-. *** Q1 C. ***
-. *************
+. *** Schoolyr Variable ***
 . gen float schoolyr = 0
 
 . replace schoolyr = 2.5 if educd<=17
@@ -269,79 +208,124 @@ School Year |      Freq.     Percent        Cum.
 . assert inrange(schoolyr,2.5,20)==1 & r(r)==12
 
 . 
-. *************
-. *** Q1 D. ***
-. *************
-. gen float exp = 0
+. *** Wage Variable ***
+. *** Recreate Weeks Worked for this Calculation***
+. generate weeksworked = .
+(76,680 missing values generated)
 
-. label variable exp "Portential Labor Market Expierence"
+. replace weeksworked = 7 if wkswork2==1
+(1,492 real changes made)
 
-. replace exp = age - schoolyr - 6
-(76,680 real changes made)
+. replace weeksworked = 20 if wkswork2==2
+(1,351 real changes made)
 
-. assert exp < age if !missing(exp)
+. replace weeksworked = 33 if wkswork2==3
+(1,768 real changes made)
 
-. 
-. *************
-. *** Q1 E. ***
-. *************
-. gen byte private = 0
+. replace weeksworked = 43.5 if wkswork2==4
+(2,244 real changes made)
 
-. label variable private "Employed By Private Firm"
+. replace weeksworked = 48.5 if wkswork2==5
+(1,047 real changes made)
 
-. **Private if classified for private** 
-. replace private = 1 if (classwkrd == 22)
-(67,682 real changes made)
+. replace weeksworked = 51 if wkswork2==6
+(68,778 real changes made)
 
-. 
-. gen byte govt = 0
+. label variable weeksworked "Weeks worked"
 
-. label variable govt "Employed By Government"
+. tab weeksworked, missing
 
-. **Private if classified for government codes, inlist returns 1 or 0** 
-. replace govt = inlist(classwkrd, 25, 27, 28)
-(5,781 real changes made)
+      Weeks |
+     worked |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          7 |      1,492        1.95        1.95
+         20 |      1,351        1.76        3.71
+         33 |      1,768        2.31        6.01
+       43.5 |      2,244        2.93        8.94
+       48.5 |      1,047        1.37       10.31
+         51 |     68,778       89.69      100.00
+------------+-----------------------------------
+      Total |     76,680      100.00
 
-. 
-. gen byte othemp = 0
-
-. label variable othemp "Employed By Other Employer"
-
-. **otheremp if classified for any code not previously used** 
-. replace othemp = !inlist(classwkrd, 22, 25, 27, 28)
-(3,217 real changes made)
-
-. 
-. ***check no-one got double marked**
-. assert private+govt+othemp==1
+. assert inlist(weeksworked,7,20,33,43.5,48.5,51)==1 & r(r)==6
 
 . 
-. *************
-. *** Q1 F. ***
-. *************
-. gen byte married = 0
+. generate wage = 0
 
-. label variable married "Is This Individual Married"
+. replace wage = incwage / (uhrswork * weeksworked)
+(76,167 real changes made)
 
-. replace married = inlist(marst, 1, 2)
-(41,667 real changes made)
+. label variable wage "Wage Calculation"
 
 . 
-. *************
-. *** Q1 G. ***
-. *************
-. gen byte foreign = 0
+. *** Education Category Vars ***
+. **all vals below HS diplomas**
+. gen byte elem = ((educd <= 61) | missing(educd))
 
-. label variable foreign "Foreign Born"
+. ** all vals with dimplomas or ged and some college**
+. gen byte hs = inrange(educd,63,71 )
 
-. ** Include All Codes for States and Territories **
-. replace foreign = 1 if bpl > 115
-(13,334 real changes made)
+. ** bachelors and associates**
+. gen byte college = (educd == 81 | educd == 101)
+
+. ** masters and include other professional degrees**
+. gen byte ma = (educd == 114 | educd == 115)
+
+. gen byte phd = (educd == 116)
 
 . 
-. *************
-. *** Q1 G. ***
-. *************
+. **assert check dummy vars**
+. assert elem+hs+college+ma+phd==1
+
+. gen byte educ_cat5 = 0
+
+. replace educ_cat5 = 1 if elem==1
+(7,172 real changes made)
+
+. replace educ_cat5 = 2 if hs==1
+(48,573 real changes made)
+
+. replace educ_cat5 = 3 if college==1
+(18,122 real changes made)
+
+. replace educ_cat5 = 4 if ma==1
+(2,703 real changes made)
+
+. replace educ_cat5 = 5 if phd==1
+(110 real changes made)
+
+. label variable educ_cat5 "Education Category"
+
+. #delimit ;
+delimiter now ;
+. label define educ_cat5_lbl
+> 0 "ERROR!"
+> 1 "Elemtary School"
+> 2 "High School"
+> 3 "College"
+> 4 "Masters Degree/Professional Degree"
+> 5 "PhD";
+
+. #delimit cr
+delimiter now cr
+. label values educ_cat5 educ_cat5_lbl
+
+. tab educ_cat5, missing
+
+                Education Category |      Freq.     Percent        Cum.
+-----------------------------------+-----------------------------------
+                   Elemtary School |      7,172        9.35        9.35
+                       High School |     48,573       63.35       72.70
+                           College |     18,122       23.63       96.33
+Masters Degree/Professional Degree |      2,703        3.53       99.86
+                               PhD |        110        0.14      100.00
+-----------------------------------+-----------------------------------
+                             Total |     76,680      100.00
+
+. assert inlist(educ_cat5,1,2,3,4,5)==1 & r(r)==5
+
+. 
+. *** Race Vars ***
 . gen byte hisp = (hispand>=100 & hispand<=499)
 
 . label variable hisp "Hispanic"
@@ -428,1593 +412,486 @@ non-Hispani |
 . assert inlist(race_cat6,1,2,3,4,5,6)==1 & r(r)==6
 
 . 
-. *************
-. *** Q1 J. ***
-. *************
-. **all vals below HS diplomas**
-. gen byte elem = ((educd <= 61) | missing(educd))
+. *** Limit to 26+ weeks worked and 20-60 usual hours per week ***
+. keep if wkswork2 >= 3 & !missing(wkswork2)
+(2,843 observations deleted)
 
-. ** all vals with dimplomas or ged and some college**
-. gen byte hs = inrange(educd,63,71 )
-
-. ** bachelors and associates**
-. gen byte college = (educd == 81 | educd == 101)
-
-. ** masters and include other professional degrees**
-. gen byte ma = (educd == 114 | educd == 115)
-
-. gen byte phd = (educd == 116)
+. keep if inrange(uhrswork, 20, 60)
+(2,180 observations deleted)
 
 . 
-. **assert check dummy vars**
-. assert elem+hs+college+ma+phd==1
+. *** tabulate classwkrd ***
+. tab classwkrd
 
-. gen byte educ_cat5 = 0
+      class of worker [detailed |
+                       version] |      Freq.     Percent        Cum.
+--------------------------------+-----------------------------------
+self-employed, not incorporated |        452        0.63        0.63
+    self-employed, incorporated |        536        0.75        1.38
+           wage/salary, private |     63,427       88.51       89.89
+      wage/salary at non-profit |      1,796        2.51       92.40
+          federal govt employee |      4,408        6.15       98.55
+            state govt employee |        456        0.64       99.19
+            local govt employee |        536        0.75       99.94
+           unpaid family worker |         46        0.06      100.00
+--------------------------------+-----------------------------------
+                          Total |     71,657      100.00
 
-. replace educ_cat5 = 1 if elem==1
-(7,172 real changes made)
-
-. replace educ_cat5 = 2 if hs==1
-(48,573 real changes made)
-
-. replace educ_cat5 = 3 if college==1
-(18,122 real changes made)
-
-. replace educ_cat5 = 4 if ma==1
-(2,703 real changes made)
-
-. replace educ_cat5 = 5 if phd==1
-(110 real changes made)
-
-. label variable educ_cat5 "Education Category"
-
-. #delimit ;
-delimiter now ;
-. label define educ_cat5_lbl
-> 0 "ERROR!"
-> 1 "Elemtary School"
-> 2 "High School"
-> 3 "College"
-> 4 "Masters Degree/Professional Degree"
-> 5 "PhD";
-
-. #delimit cr
-delimiter now cr
-. label values educ_cat5 educ_cat5_lbl
-
-. tab educ_cat5, missing
-
-                Education Category |      Freq.     Percent        Cum.
------------------------------------+-----------------------------------
-                   Elemtary School |      7,172        9.35        9.35
-                       High School |     48,573       63.35       72.70
-                           College |     18,122       23.63       96.33
-Masters Degree/Professional Degree |      2,703        3.53       99.86
-                               PhD |        110        0.14      100.00
------------------------------------+-----------------------------------
-                             Total |     76,680      100.00
-
-. assert inlist(educ_cat5,1,2,3,4,5)==1 & r(r)==5
+. *** Limit sample to wage and salary workers, exclude self-employed and unpaid family workers ***
+. *** keep private (22, 23) and government (25, 27, 28) ***
+. keep if inlist(classwkrd, 22, 23, 25, 27, 28)
+(1,034 observations deleted)
 
 . 
-. **************************
-. *** Q3 Means and SEs *****
-. *** for Vars by Gender ***
-. **************************
-. *** weeksworked ***
-. mean weeksworked if female == 0
+. *** summarize vars and look for outliers using 'detail' ***
+. summarize wage incwage uhrswork weeksworked, detail
 
-Mean estimation                         Number of obs = 50,266
+                      Wage Calculation
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%     4.084967       .0784314
+ 5%     7.692307       .1350763
+10%     9.803922       .5882353       Obs              70,623
+25%      12.7451       .8658009       Sum of wgt.      70,623
 
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
- weeksworked |   49.06818   .0331143      49.00327    49.13308
---------------------------------------------------------------
+50%     17.15686                      Mean           19.96885
+                        Largest       Std. dev.      14.23465
+75%     23.36135       351.4329
+90%     32.54902       366.6667       Variance       202.6252
+95%     40.84967        372.549       Skewness       7.119547
+99%     64.70588       388.8889       Kurtosis       106.3181
 
-. mean weeksworked if female == 1
+                   wage and salary income
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%         6500            180
+ 5%        13700            310
+10%        18000           1000       Obs              70,623
+25%        25000           1000       Sum of wgt.      70,623
 
-Mean estimation                         Number of obs = 26,414
+50%        35000                      Mean           41789.83
+                        Largest       Std. dev.      31532.76
+75%        50000         684000
+90%        70000         710000       Variance       9.94e+08
+95%        90000         748000       Skewness        6.64141
+99%       140000         760000       Kurtosis       90.82745
 
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
- weeksworked |   48.66429   .0506547        48.565    48.76357
---------------------------------------------------------------
+                 usual hours worked per week
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%           20             20
+ 5%           30             20
+10%           38             20       Obs              70,623
+25%           40             20       Sum of wgt.      70,623
 
-. mean weeksworked
+50%           40                      Mean           41.07298
+                        Largest       Std. dev.      5.949099
+75%           40             60
+90%           50             60       Variance       35.39177
+95%           50             60       Skewness       .1834449
+99%           60             60       Kurtosis       6.606846
 
-Mean estimation                         Number of obs = 76,680
+                        Weeks worked
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%           33             33
+ 5%         43.5             33
+10%           51             33       Obs              70,623
+25%           51             33       Sum of wgt.      70,623
 
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
- weeksworked |   48.92905   .0278594      48.87444    48.98365
---------------------------------------------------------------
-
-. 
-. *** wage ***
-. mean wage if female == 0
-
-Mean estimation                         Number of obs = 50,266
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-        wage |   21.43221   .1114444      21.21378    21.65064
---------------------------------------------------------------
-
-. mean wage if female == 1
-
-Mean estimation                         Number of obs = 26,414
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-        wage |   19.24267   .1594614      18.93012    19.55523
---------------------------------------------------------------
-
-. mean wage
-
-Mean estimation                         Number of obs = 76,680
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-        wage |   20.67798   .0914786      20.49868    20.85728
---------------------------------------------------------------
-
-. 
-. *** female ***
-. mean female if female == 0
-
-Mean estimation                         Number of obs = 50,266
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-      female |          0  (omitted)
---------------------------------------------------------------
-
-. mean female if female == 1
-
-Mean estimation                         Number of obs = 26,414
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-      female |          1          0             .           .
---------------------------------------------------------------
-
-. mean female
-
-Mean estimation                         Number of obs = 76,680
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-      female |   .3444705   .0017161       .341107     .347834
---------------------------------------------------------------
-
-. 
-. *** schoolyr ***
-. mean schoolyr if female == 0
-
-Mean estimation                         Number of obs = 50,266
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-    schoolyr |   12.90783   .0104935      12.88726     12.9284
---------------------------------------------------------------
-
-. mean schoolyr if female == 1
-
-Mean estimation                         Number of obs = 26,414
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-    schoolyr |   12.98747    .014116       12.9598    13.01514
---------------------------------------------------------------
-
-. mean schoolyr
-
-Mean estimation                         Number of obs = 76,680
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-    schoolyr |   12.93526   .0084249      12.91875    12.95178
---------------------------------------------------------------
+50%           51                      Mean           50.33704
+                        Largest       Std. dev.      2.942051
+75%           51             51
+90%           51             51       Variance       8.655665
+95%           51             51       Skewness      -5.010459
+99%           51             51       Kurtosis       28.26341
 
 . 
 . 
-. *** exp ***
-. mean exp if female == 0
+. *** lets drop some outliers now ***
+. *** wages of less than $5 per hour and more than $200 per hour help reduce the skewdness ***
+. count
+  70,623
 
-Mean estimation                         Number of obs = 50,266
+. keep if wage >= 5 & wage <= 250
+(1,186 observations deleted)
 
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-         exp |   22.83735     .04803      22.74321    22.93148
---------------------------------------------------------------
+. count
+  69,437
 
-. mean exp if female == 1
+. *** only drops 1186 observations of our 70k***
+. sum wage, detail
 
-Mean estimation                         Number of obs = 26,414
+                      Wage Calculation
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%     6.060606              5
+ 5%     8.333333              5
+10%     9.803922              5       Obs              69,437
+25%      12.9902              5       Sum of wgt.      69,437
 
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-         exp |   23.88052   .0658983      23.75135    24.00968
---------------------------------------------------------------
-
-. mean exp
-
-Mean estimation                         Number of obs = 76,680
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-         exp |   23.19669    .038856      23.12053    23.27284
---------------------------------------------------------------
+50%     17.15686                      Mean           20.15136
+                        Largest       Std. dev.      13.21386
+75%     23.52941       246.5686
+90%     32.67974       247.0588       Variance       174.6061
+95%     41.17647        247.451       Skewness       5.561052
+99%     64.21568       249.4118       Kurtosis       65.48584
 
 . 
-. *** private ***
-. mean private if female == 0
-
-Mean estimation                         Number of obs = 50,266
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-     private |   .8790833   .0014542       .876233    .8819335
---------------------------------------------------------------
-
-. mean private if female == 1
-
-Mean estimation                         Number of obs = 26,414
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-     private |   .8894526   .0019294      .8856708    .8932343
---------------------------------------------------------------
-
-. mean private
-
-Mean estimation                         Number of obs = 76,680
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-     private |   .8826552   .0011622      .8803772    .8849331
---------------------------------------------------------------
+. *** skewdness of other vars looks much smaller ***
+. *** we already pruned uhrswork and weeksworked ***
+. 
+. ******************
+. *** Question 1 ***
+. ******************
+. *** Check years ***
+. assert inrange(year, 2010, 2024)==1
 
 . 
-. *** govt ***
-. mean govt if female == 0
-
-Mean estimation                         Number of obs = 50,266
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-        govt |   .0818048   .0012224      .0794088    .0842008
---------------------------------------------------------------
-
-. mean govt if female == 1
-
-Mean estimation                         Number of obs = 26,414
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-        govt |   .0631862    .001497      .0602519    .0661204
---------------------------------------------------------------
-
-. mean govt
-
-Mean estimation                         Number of obs = 76,680
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-        govt |   .0753912   .0009535      .0735225      .07726
---------------------------------------------------------------
+. *** Check age ***
+. assert inrange(age, 25, 60)==1
 
 . 
-. *** othemp ***
-. mean othemp if female == 0
-
-Mean estimation                         Number of obs = 50,266
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-      othemp |   .0391119   .0008647      .0374171    .0408067
---------------------------------------------------------------
-
-. mean othemp if female == 1
-
-Mean estimation                         Number of obs = 26,414
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-      othemp |   .0473612    .001307      .0447995     .049923
---------------------------------------------------------------
-
-. mean othemp
-
-Mean estimation                         Number of obs = 76,680
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-      othemp |   .0419536    .000724      .0405345    .0433726
---------------------------------------------------------------
+. *** Check Gender ***
+. assert inlist(female, 0, 1)==1
 
 . 
-. *** married ***
-. mean married if female == 0
-
-Mean estimation                         Number of obs = 50,266
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-     married |   .5536347   .0022173      .5492887    .5579806
---------------------------------------------------------------
-
-. mean married if female == 1
-
-Mean estimation                         Number of obs = 26,414
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-     married |   .5238888    .003073      .5178656    .5299121
---------------------------------------------------------------
-
-. mean married
-
-Mean estimation                         Number of obs = 76,680
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-     married |   .5433881   .0017988      .5398624    .5469138
---------------------------------------------------------------
+. *** Check weeks worked ***
+. assert weeksworked >= 33
 
 . 
-. *** foreign ***
-. mean foreign if female == 0
-
-Mean estimation                         Number of obs = 50,266
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-     foreign |   .1748498   .0016942      .1715291    .1781705
---------------------------------------------------------------
-
-. mean foreign if female == 1
-
-Mean estimation                         Number of obs = 26,414
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-     foreign |   .1720678   .0023224      .1675158    .1766199
---------------------------------------------------------------
-
-. mean foreign
-
-Mean estimation                         Number of obs = 76,680
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-     foreign |   .1738915   .0013687      .1712088    .1765742
---------------------------------------------------------------
+. *** Check usual hours per week ***
+. assert inrange(uhrswork, 20, 60)==1
 
 . 
-. *** hisp ***
-. mean hisp if female == 0
-
-Mean estimation                         Number of obs = 50,266
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-        hisp |   .2030398   .0017942      .1995231    .2065565
---------------------------------------------------------------
-
-. mean hisp if female == 1
-
-Mean estimation                         Number of obs = 26,414
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-        hisp |   .1882335   .0024052      .1835191    .1929479
---------------------------------------------------------------
-
-. mean hisp
-
-Mean estimation                         Number of obs = 76,680
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-        hisp |   .1979395   .0014389      .1951192    .2007597
---------------------------------------------------------------
+. *** Check class of worker (wage and salary workers only) ***
+. assert inlist(classwkrd, 22, 23, 25, 27, 28)==1
 
 . 
-. *** white ***
-. mean white if female == 0
+. *** Check race_cat6 ***
+. tab race_cat6, missing
 
-Mean estimation                         Number of obs = 50,266
+       Race |
+   Category |
+   (race is |
+non-Hispani |
+         c) |      Freq.     Percent        Cum.
+------------+-----------------------------------
+      White |     42,816       61.66       61.66
+   Hispanic |     13,667       19.68       81.34
+      Black |      7,593       10.94       92.28
+      Asian |      3,191        4.60       96.87
+     Indian |        375        0.54       97.41
+ Other race |      1,795        2.59      100.00
+------------+-----------------------------------
+      Total |     69,437      100.00
 
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-       white |   .6026738   .0021826      .5983958    .6069518
---------------------------------------------------------------
-
-. mean white if female == 1
-
-Mean estimation                         Number of obs = 26,414
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-       white |   .6223972   .0029829      .6165505    .6282439
---------------------------------------------------------------
-
-. mean white
-
-Mean estimation                         Number of obs = 76,680
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-       white |   .6094679   .0017618      .6060147    .6129211
---------------------------------------------------------------
+. assert inlist(race_cat6, 1, 2, 3, 4, 5, 6)==1 & r(r)==6
 
 . 
-. 
-. *** black ***
-. mean black if female == 0
+. ******************
+. *** Question 2 ***
+. ******************
+. *** Check statfip, should be exactly 51 codes***
+. tab statefip, missing
 
-Mean estimation                         Number of obs = 50,266
+                      state (fips code) |      Freq.     Percent        Cum.
+----------------------------------------+-----------------------------------
+                                alabama |      1,151        1.66        1.66
+                                 alaska |         86        0.12        1.78
+                                arizona |      1,154        1.66        3.44
+                               arkansas |        626        0.90        4.34
+                             california |      8,593       12.38       16.72
+                               colorado |        875        1.26       17.98
+                            connecticut |        685        0.99       18.97
+                               delaware |        180        0.26       19.23
+                   district of columbia |         61        0.09       19.31
+                                florida |      3,347        4.82       24.13
+                                georgia |      2,488        3.58       27.72
+                                 hawaii |        197        0.28       28.00
+                                  idaho |        240        0.35       28.35
+                               illinois |      3,298        4.75       33.10
+                                indiana |      2,216        3.19       36.29
+                                   iowa |        870        1.25       37.54
+                                 kansas |        616        0.89       38.43
+                               kentucky |      1,121        1.61       40.04
+                              louisiana |        579        0.83       40.88
+                                  maine |        229        0.33       41.21
+                               maryland |      1,051        1.51       42.72
+                          massachusetts |      1,416        2.04       44.76
+                               michigan |      2,647        3.81       48.57
+                              minnesota |      1,289        1.86       50.43
+                            mississippi |        590        0.85       51.28
+                               missouri |      1,338        1.93       53.20
+                                montana |         85        0.12       53.33
+                               nebraska |        389        0.56       53.89
+                                 nevada |        581        0.84       54.72
+                          new hampshire |        332        0.48       55.20
+                             new jersey |      1,855        2.67       57.87
+                             new mexico |        208        0.30       58.17
+                               new york |      2,754        3.97       62.14
+                         north carolina |      2,386        3.44       65.57
+                           north dakota |        118        0.17       65.74
+                                   ohio |      3,521        5.07       70.82
+                               oklahoma |        762        1.10       71.91
+                                 oregon |        846        1.22       73.13
+                           pennsylvania |      3,255        4.69       77.82
+                           rhode island |        276        0.40       78.22
+                         south carolina |      1,265        1.82       80.04
+                           south dakota |        154        0.22       80.26
+                              tennessee |      1,883        2.71       82.97
+                                  texas |      5,405        7.78       90.76
+                                   utah |        728        1.05       91.80
+                                vermont |        121        0.17       91.98
+                               virginia |      1,838        2.65       94.63
+                             washington |      1,502        2.16       96.79
+                          west virginia |        240        0.35       97.13
+                              wisconsin |      1,928        2.78       99.91
+                                wyoming |         62        0.09      100.00
+----------------------------------------+-----------------------------------
+                                  Total |     69,437      100.00
 
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-       black |   .1168583   .0014329      .1140498    .1196668
---------------------------------------------------------------
-
-. mean black if female == 1
-
-Mean estimation                         Number of obs = 26,414
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-       black |   .1060801   .0018948      .1023663     .109794
---------------------------------------------------------------
-
-. mean black
-
-Mean estimation                         Number of obs = 76,680
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-       black |   .1131455   .0011439      .1109034    .1153877
---------------------------------------------------------------
-
-. 
-. *** indian ***
-. mean indian if female == 0
-
-Mean estimation                         Number of obs = 50,266
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-      indian |   .0052322   .0003218      .0046015    .0058629
---------------------------------------------------------------
-
-. mean indian if female == 1
-
-Mean estimation                         Number of obs = 26,414
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-      indian |   .0061331   .0004804      .0051915    .0070747
---------------------------------------------------------------
-
-. mean indian
-
-Mean estimation                         Number of obs = 76,680
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-      indian |   .0055425   .0002681       .005017     .006068
---------------------------------------------------------------
-
-. 
-. *** asian ***
-. mean asian if female == 0
-
-Mean estimation                         Number of obs = 50,266
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-       asian |   .0462141   .0009364      .0443787    .0480496
---------------------------------------------------------------
-
-. mean asian if female == 1
-
-Mean estimation                         Number of obs = 26,414
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-       asian |   .0502007   .0013436      .0475672    .0528341
---------------------------------------------------------------
-
-. mean asian
-
-Mean estimation                         Number of obs = 76,680
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-       asian |   .0475874   .0007688      .0460805    .0490942
---------------------------------------------------------------
+. assert inrange(statefip, 1, 56)==1 & r(r)==51
 
 . 
-. *** other_race ***
-. mean other_race if female == 0
+. ******************
+. *** Question 3 ***
+. ******************
+. tabulate statefip year, missing
 
-Mean estimation                         Number of obs = 50,266
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-  other_race |   .0259818   .0007096       .024591    .0273725
---------------------------------------------------------------
-
-. mean other_race if female == 1
-
-Mean estimation                         Number of obs = 26,414
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-  other_race |   .0269554   .0009965      .0250022    .0289086
---------------------------------------------------------------
-
-. mean other_race
-
-Mean estimation                         Number of obs = 76,680
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-  other_race |   .0263172   .0005781      .0251841    .0274502
---------------------------------------------------------------
-
-. 
-. *** race_cat6 ***
-. mean race_cat6 if female == 0
-
-Mean estimation                         Number of obs = 50,266
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-   race_cat6 |   1.726236   .0050704      1.716298    1.736174
---------------------------------------------------------------
-
-. mean race_cat6 if female == 1
-
-Mean estimation                         Number of obs = 26,414
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-   race_cat6 |   1.710305    .007101      1.696387    1.724223
---------------------------------------------------------------
-
-. mean race_cat6
-
-Mean estimation                         Number of obs = 76,680
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-   race_cat6 |   1.720749   .0041269       1.71266    1.728837
---------------------------------------------------------------
-
-. 
-. *** elem ***
-. mean elem if female == 0
-
-Mean estimation                         Number of obs = 50,266
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-        elem |   .0982175   .0013274      .0956157    .1008193
---------------------------------------------------------------
-
-. mean elem if female == 1
-
-Mean estimation                         Number of obs = 26,414
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-        elem |   .0846142   .0017124      .0812577    .0879707
---------------------------------------------------------------
-
-. mean elem
-
-Mean estimation                         Number of obs = 76,680
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-        elem |   .0935316   .0010515      .0914706    .0955925
---------------------------------------------------------------
+                      |                                                                             census year
+    state (fips code) |      2010       2011       2012       2013       2014       2015       2016       2017       2018       2019       2020       2021       2022       2023       2024 |     Total
+----------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------
+              alabama |        75         66         67         93         77         91         79         76         70         87         66         67         79         85         73 |     1,151 
+               alaska |         5          6          3          7          9          4          3          5          5         11          3          4          8          5          8 |        86 
+              arizona |        69         76         55         65         82         66         73         77         68         86         60         84        100        100         93 |     1,154 
+             arkansas |        36         53         34         51         40         36         55         35         50         31         31         40         52         56         26 |       626 
+           california |       529        595        579        575        558        605        568        608        574        613        507        598        617        549        518 |     8,593 
+             colorado |        61         39         68         55         53         64         43         60         71         77         36         73         64         52         59 |       875 
+          connecticut |        53         44         37         55         46         48         44         49         48         40         44         42         54         50         31 |       685 
+             delaware |         8         10         19         18         19          7          7          8         12         16         10          5         18         10         13 |       180 
+ district of columbia |         3          6          5          3          3          6          2          5          7          6          2          4          4          1          4 |        61 
+              florida |       194        225        207        220        232        210        244        218        224        241        150        218        250        248        266 |     3,347 
+              georgia |       161        145        156        160        159        153        165        187        181        172         96        189        194        184        186 |     2,488 
+               hawaii |        19         17         15         12         12         14          8         16          7         19          7         15         11         13         12 |       197 
+                idaho |        12         14         13         13         15         12         13         21         21         15          8         16         24         22         21 |       240 
+             illinois |       180        232        196        226        230        229        239        208        237        227        187        234        222        238        213 |     3,298 
+              indiana |       147        148        127        153        156        166        157        137        151        175         94        159        153        134        159 |     2,216 
+                 iowa |        56         56         51         61         57         50         48         54         75         70         67         62         48         57         58 |       870 
+               kansas |        52         46         42         32         46         32         43         42         31         43         43         36         42         45         41 |       616 
+             kentucky |        77         61         65         76         80         77         82         83         62         71         66         81         87         78         75 |     1,121 
+            louisiana |        46         45         42         43         42         61         37         27         49         29         19         36         38         37         28 |       579 
+                maine |        11         19         18         11         11         20         14         12         14         18         17         22         20         10         12 |       229 
+             maryland |        78         85         58         63         63         70         74         91         76         66         41         73         74         66         73 |     1,051 
+        massachusetts |       104         92         95        101         91        107         85         82         91        102         72         73        111        106        104 |     1,416 
+             michigan |       158        172        184        170        196        171        181        187        190        165        178        157        192        151        195 |     2,647 
+            minnesota |        84         93         77         80        103         80         96         94         81         87         79         72         80         95         88 |     1,289 
+          mississippi |        38         52         39         31         46         37         39         32         37         50         28         29         44         52         36 |       590 
+             missouri |        90         70         68         87         89         91        109         91         87         88         67        103        100        109         89 |     1,338 
+              montana |         6          5          7          5          5          6          5          5          9          5          5          1          9          8          4 |        85 
+             nebraska |        22         22         29         29         30         33         28         22         32         25         20         22         26         33         16 |       389 
+               nevada |        34         29         34         25         40         36         33         39         44         47         25         41         55         41         58 |       581 
+        new hampshire |        25         29         19         21         24         25         32         16         19         25         21         20         16         25         15 |       332 
+           new jersey |       104        114        126        112        117        135        127        143        137        118         84        128        118        150        142 |     1,855 
+           new mexico |        12         16         21          9         19         14          9         10          9         15          9         16          9         19         21 |       208 
+             new york |       186        182        184        213        196        218        201        188        192        166        138        170        181        175        164 |     2,754 
+       north carolina |       157        136        166        161        167        171        162        153        167        154        103        167        186        153        183 |     2,386 
+         north dakota |        10          7          6         10         10          9          6          4         10          9          6          8          5         12          6 |       118 
+                 ohio |       249        222        217        241        230        257        243        231        272        232        188        243        236        235        225 |     3,521 
+             oklahoma |        49         55         47         34         39         42         56         44         58         55         48         55         58         76         46 |       762 
+               oregon |        57         45         38         56         59         53         60         62         78         63         45         54         69         50         57 |       846 
+         pennsylvania |       208        198        247        226        248        205        227        221        219        219        195        205        212        212        213 |     3,255 
+         rhode island |        16         22         18         26         27         16         19         15         20         21         13         10         22         14         17 |       276 
+       south carolina |        87         93         80         96         88         77         89         67         83         84         67         73         97         97         87 |     1,265 
+         south dakota |         7         13          6         11         12         11         11          8          9         11         11          4         12          8         20 |       154 
+            tennessee |       135        100        111        117        104        153        110        140        141        145        105        103        145        127        147 |     1,883 
+                texas |       331        305        323        425        337        347        388        387        358        392        253        344        399        399        417 |     5,405 
+                 utah |        29         52         40         30         53         46         50         55         48         50         52         41         76         56         50 |       728 
+              vermont |         9          9         18          8          9         12          9          6          3          4         10          4         10          4          6 |       121 
+             virginia |       118        125        122        136        117        120        135        130        117        112         90        132        125        152        107 |     1,838 
+           washington |       104         80         81         78        104         99        113        120         95        104        109         90        115        116         94 |     1,502 
+        west virginia |        16         18         18         12         15         13         13         18         11         15         13         18         20         25         15 |       240 
+            wisconsin |       130        128        141        149        136        149        134        105        148        116        127        114        133        124         94 |     1,928 
+              wyoming |         3          2          3          6          3          4          3          4          9          2          5          5          2          4          7 |        62 
+----------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------
+                Total |     4,450      4,474      4,422      4,697      4,704      4,758      4,771      4,698      4,807      4,794      3,720      4,560      5,022      4,868      4,692 |    69,437 
 
 . 
-. *** hs ***
-. mean hs if female == 0
+. *** sample code ***
+. *** save temporarily ***
+. preserve
 
-Mean estimation                         Number of obs = 50,266
+. *** helper var ***
+. gen samplesize = 1
 
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-          hs |   .6348227   .0021476      .6306135     .639032
---------------------------------------------------------------
+. tabulate statefip year, missing
 
-. mean hs if female == 1
+                      |                                                                             census year
+    state (fips code) |      2010       2011       2012       2013       2014       2015       2016       2017       2018       2019       2020       2021       2022       2023       2024 |     Total
+----------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------
+              alabama |        75         66         67         93         77         91         79         76         70         87         66         67         79         85         73 |     1,151 
+               alaska |         5          6          3          7          9          4          3          5          5         11          3          4          8          5          8 |        86 
+              arizona |        69         76         55         65         82         66         73         77         68         86         60         84        100        100         93 |     1,154 
+             arkansas |        36         53         34         51         40         36         55         35         50         31         31         40         52         56         26 |       626 
+           california |       529        595        579        575        558        605        568        608        574        613        507        598        617        549        518 |     8,593 
+             colorado |        61         39         68         55         53         64         43         60         71         77         36         73         64         52         59 |       875 
+          connecticut |        53         44         37         55         46         48         44         49         48         40         44         42         54         50         31 |       685 
+             delaware |         8         10         19         18         19          7          7          8         12         16         10          5         18         10         13 |       180 
+ district of columbia |         3          6          5          3          3          6          2          5          7          6          2          4          4          1          4 |        61 
+              florida |       194        225        207        220        232        210        244        218        224        241        150        218        250        248        266 |     3,347 
+              georgia |       161        145        156        160        159        153        165        187        181        172         96        189        194        184        186 |     2,488 
+               hawaii |        19         17         15         12         12         14          8         16          7         19          7         15         11         13         12 |       197 
+                idaho |        12         14         13         13         15         12         13         21         21         15          8         16         24         22         21 |       240 
+             illinois |       180        232        196        226        230        229        239        208        237        227        187        234        222        238        213 |     3,298 
+              indiana |       147        148        127        153        156        166        157        137        151        175         94        159        153        134        159 |     2,216 
+                 iowa |        56         56         51         61         57         50         48         54         75         70         67         62         48         57         58 |       870 
+               kansas |        52         46         42         32         46         32         43         42         31         43         43         36         42         45         41 |       616 
+             kentucky |        77         61         65         76         80         77         82         83         62         71         66         81         87         78         75 |     1,121 
+            louisiana |        46         45         42         43         42         61         37         27         49         29         19         36         38         37         28 |       579 
+                maine |        11         19         18         11         11         20         14         12         14         18         17         22         20         10         12 |       229 
+             maryland |        78         85         58         63         63         70         74         91         76         66         41         73         74         66         73 |     1,051 
+        massachusetts |       104         92         95        101         91        107         85         82         91        102         72         73        111        106        104 |     1,416 
+             michigan |       158        172        184        170        196        171        181        187        190        165        178        157        192        151        195 |     2,647 
+            minnesota |        84         93         77         80        103         80         96         94         81         87         79         72         80         95         88 |     1,289 
+          mississippi |        38         52         39         31         46         37         39         32         37         50         28         29         44         52         36 |       590 
+             missouri |        90         70         68         87         89         91        109         91         87         88         67        103        100        109         89 |     1,338 
+              montana |         6          5          7          5          5          6          5          5          9          5          5          1          9          8          4 |        85 
+             nebraska |        22         22         29         29         30         33         28         22         32         25         20         22         26         33         16 |       389 
+               nevada |        34         29         34         25         40         36         33         39         44         47         25         41         55         41         58 |       581 
+        new hampshire |        25         29         19         21         24         25         32         16         19         25         21         20         16         25         15 |       332 
+           new jersey |       104        114        126        112        117        135        127        143        137        118         84        128        118        150        142 |     1,855 
+           new mexico |        12         16         21          9         19         14          9         10          9         15          9         16          9         19         21 |       208 
+             new york |       186        182        184        213        196        218        201        188        192        166        138        170        181        175        164 |     2,754 
+       north carolina |       157        136        166        161        167        171        162        153        167        154        103        167        186        153        183 |     2,386 
+         north dakota |        10          7          6         10         10          9          6          4         10          9          6          8          5         12          6 |       118 
+                 ohio |       249        222        217        241        230        257        243        231        272        232        188        243        236        235        225 |     3,521 
+             oklahoma |        49         55         47         34         39         42         56         44         58         55         48         55         58         76         46 |       762 
+               oregon |        57         45         38         56         59         53         60         62         78         63         45         54         69         50         57 |       846 
+         pennsylvania |       208        198        247        226        248        205        227        221        219        219        195        205        212        212        213 |     3,255 
+         rhode island |        16         22         18         26         27         16         19         15         20         21         13         10         22         14         17 |       276 
+       south carolina |        87         93         80         96         88         77         89         67         83         84         67         73         97         97         87 |     1,265 
+         south dakota |         7         13          6         11         12         11         11          8          9         11         11          4         12          8         20 |       154 
+            tennessee |       135        100        111        117        104        153        110        140        141        145        105        103        145        127        147 |     1,883 
+                texas |       331        305        323        425        337        347        388        387        358        392        253        344        399        399        417 |     5,405 
+                 utah |        29         52         40         30         53         46         50         55         48         50         52         41         76         56         50 |       728 
+              vermont |         9          9         18          8          9         12          9          6          3          4         10          4         10          4          6 |       121 
+             virginia |       118        125        122        136        117        120        135        130        117        112         90        132        125        152        107 |     1,838 
+           washington |       104         80         81         78        104         99        113        120         95        104        109         90        115        116         94 |     1,502 
+        west virginia |        16         18         18         12         15         13         13         18         11         15         13         18         20         25         15 |       240 
+            wisconsin |       130        128        141        149        136        149        134        105        148        116        127        114        133        124         94 |     1,928 
+              wyoming |         3          2          3          6          3          4          3          4          9          2          5          5          2          4          7 |        62 
+----------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------
+                Total |     4,450      4,474      4,422      4,697      4,704      4,758      4,771      4,698      4,807      4,794      3,720      4,560      5,022      4,868      4,692 |    69,437 
 
-Mean estimation                         Number of obs = 26,414
+. *** aggregates to unique state-year combo ***
+. collapse (count) samplesize (mean) age, by(statefip year)
 
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-          hs |   .6308397   .0029693      .6250197    .6366597
---------------------------------------------------------------
+. *** stat panel data ***
+. tsset statefip year
 
-. mean hs
+Panel variable: statefip (strongly balanced)
+ Time variable: year, 2010 to 2024
+         Delta: 1 unit
 
-Mean estimation                         Number of obs = 76,680
+. *** assert no gaps ***
+. assert r(gaps) == 0
 
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-          hs |   .6334507   .0017401        .63004    .6368614
---------------------------------------------------------------
-
-. 
-. *** college ***
-. mean college if female == 0
-
-Mean estimation                         Number of obs = 50,266
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-     college |   .2308718   .0018795      .2271878    .2345557
---------------------------------------------------------------
-
-. mean college if female == 1
-
-Mean estimation                         Number of obs = 26,414
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-     college |   .2467252   .0026526      .2415259    .2519245
---------------------------------------------------------------
-
-. mean college
-
-Mean estimation                         Number of obs = 76,680
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-     college |   .2363328   .0015342      .2333258    .2393398
---------------------------------------------------------------
-
-. 
-. *** ma ***
-. mean ma if female == 0
-
-Mean estimation                         Number of obs = 50,266
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-          ma |   .0346158   .0008154      .0330177     .036214
---------------------------------------------------------------
-
-. mean ma if female == 1
-
-Mean estimation                         Number of obs = 26,414
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-          ma |   .0364579   .0011532      .0341975    .0387184
---------------------------------------------------------------
-
-. mean ma
-
-Mean estimation                         Number of obs = 76,680
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-          ma |   .0352504    .000666      .0339451    .0365557
---------------------------------------------------------------
+. *** reset panel data ***
+. restore
 
 . 
-. *** phd ***
-. mean phd if female == 0
-
-Mean estimation                         Number of obs = 50,266
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-         phd |   .0014722    .000171       .001137    .0018074
---------------------------------------------------------------
-
-. mean phd if female == 1
-
-Mean estimation                         Number of obs = 26,414
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-         phd |   .0013629    .000227       .000918    .0018078
---------------------------------------------------------------
-
-. mean phd
-
-Mean estimation                         Number of obs = 76,680
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-         phd |   .0014345   .0001367      .0011666    .0017024
---------------------------------------------------------------
-
-. 
-. *** educ_cat5 ***
-. mean educ_cat5 if female == 0
-
-Mean estimation                         Number of obs = 50,266
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-   educ_cat5 |   2.206302   .0029527      2.200515     2.21209
---------------------------------------------------------------
-
-. mean educ_cat5 if female == 1
-
-Mean estimation                         Number of obs = 26,414
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-   educ_cat5 |   2.239116   .0040454      2.231186    2.247045
---------------------------------------------------------------
-
-. mean educ_cat5
-
-Mean estimation                         Number of obs = 76,680
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-   educ_cat5 |   2.217606   .0023857       2.21293    2.222282
---------------------------------------------------------------
-
-. 
-. *****************
-. *** Question 4 ***
-. *****************
-. regress wage exp
-
-      Source |       SS           df       MS      Number of obs   =    76,680
--------------+----------------------------------   F(1, 76678)     =     37.09
-       Model |  23788.6099         1  23788.6099   Prob > F        =    0.0000
-    Residual |  49179847.7    76,678  641.381461   R-squared       =    0.0005
--------------+----------------------------------   Adj R-squared   =    0.0005
-       Total |  49203636.3    76,679  641.683333   Root MSE        =    25.326
-
-------------------------------------------------------------------------------
-        wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
--------------+----------------------------------------------------------------
-         exp |   .0517664      .0085     6.09   0.000     .0351063    .0684264
-       _cons |   19.47717   .2173513    89.61   0.000     19.05117    19.90318
-------------------------------------------------------------------------------
-
-. 
-. *************
-. *** Q4 D. ***
-. *************
-. predict wage_hat
-(option xb assumed; fitted values)
-
-. **compare wage_hat and wage values**
-. sum wage_hat
-
-    Variable |        Obs        Mean    Std. dev.       Min        Max
--------------+---------------------------------------------------------
-    wage_hat |     76,680    20.67798    .5569885   19.42541   22.09137
-
-. sum wage
-
-    Variable |        Obs        Mean    Std. dev.       Min        Max
--------------+---------------------------------------------------------
-        wage |     76,680    20.67798    25.33147          0   2678.572
-
-. 
-. *****************
-. *** Qestion 5 ***
-. *****************
-. regress wage exp if female == 0
-
-      Source |       SS           df       MS      Number of obs   =    50,266
--------------+----------------------------------   F(1, 50264)     =    109.12
-       Model |  67975.6987         1  67975.6987   Prob > F        =    0.0000
-    Residual |  31312257.8    50,264  622.955949   R-squared       =    0.0022
--------------+----------------------------------   Adj R-squared   =    0.0021
-       Total |  31380233.5    50,265  624.295902   Root MSE        =    24.959
-
-------------------------------------------------------------------------------
-        wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
--------------+----------------------------------------------------------------
-         exp |   .1079927   .0103382    10.45   0.000     .0877297    .1282558
-       _cons |   18.96594   .2610275    72.66   0.000     18.45433    19.47756
-------------------------------------------------------------------------------
-
-. regress wage exp if female == 1
-
-      Source |       SS           df       MS      Number of obs   =    26,414
--------------+----------------------------------   F(1, 26412)     =      8.35
-       Model |  5609.05223         1  5609.05223   Prob > F        =    0.0039
-    Residual |  17734783.6    26,412  671.466893   R-squared       =    0.0003
--------------+----------------------------------   Adj R-squared   =    0.0003
-       Total |  17740392.6    26,413   671.65383   Root MSE        =    25.913
-
-------------------------------------------------------------------------------
-        wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
--------------+----------------------------------------------------------------
-         exp |  -.0430274   .0148872    -2.89   0.004     -.072207   -.0138477
-       _cons |   20.27019   .3896289    52.02   0.000      19.5065    21.03388
-------------------------------------------------------------------------------
-
-. 
-. *************
-. *** Q5 A. ***
-. *************
-. twoway lfit wage exp, by(sex)
-
-. 
-. *************
-. *** Q5 C. ***
-. *************
-. gen exp_female_interaction = (exp*female)
-
-. regress wage exp female exp_female_interaction
-
-      Source |       SS           df       MS      Number of obs   =    76,680
--------------+----------------------------------   F(3, 76676)     =     81.60
-       Model |  156594.891         3   52198.297   Prob > F        =    0.0000
-    Residual |  49047041.4    76,676  639.666146   R-squared       =    0.0032
--------------+----------------------------------   Adj R-squared   =    0.0031
-       Total |  49203636.3    76,679  641.683333   Root MSE        =    25.292
-
-----------------------------------------------------------------------------------------
-                  wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
------------------------+----------------------------------------------------------------
-                   exp |   .1079927    .010476    10.31   0.000     .0874599    .1285256
-                female |   1.304245    .463232     2.82   0.005      .396313    2.212178
-exp_female_interaction |  -.1510201   .0179131    -8.43   0.000    -.1861296   -.1159106
-                 _cons |   18.96594   .2645053    71.70   0.000     18.44752    19.48437
-----------------------------------------------------------------------------------------
-
-. 
-. *****************
-. *** Question 6 ***
-. *****************
-. sum age
-
-    Variable |        Obs        Mean    Std. dev.       Min        Max
--------------+---------------------------------------------------------
-         age |     76,680    42.13195    10.27801         25         59
-
-. gen age_centered = (age - r(mean))
-
-. *** method 1 ***
-. egen age_std_1 = std(age)
-
-. *** method 2 ***
-. gen age_std_2 = ((age - r(mean))/r(sd))
-
-. 
-. assert age_std_1 == age_std_2
-
-. 
-. *** my attempts at these three regressions ***
-. * Regression (i)
-. gen age_female_interaction = (age*female)
-
-. regress wage female age age_female_interaction
-
-      Source |       SS           df       MS      Number of obs   =    76,680
--------------+----------------------------------   F(3, 76676)     =    145.84
-       Model |  279161.835         3  93053.9451   Prob > F        =    0.0000
-    Residual |  48924474.4    76,676  638.067641   R-squared       =    0.0057
--------------+----------------------------------   Adj R-squared   =    0.0056
-       Total |  49203636.3    76,679  641.683333   Root MSE        =     25.26
-
-----------------------------------------------------------------------------------------
-                  wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
------------------------+----------------------------------------------------------------
-                female |   4.400132   .8213666     5.36   0.000     2.790258    6.010006
-                   age |   .1901307   .0109192    17.41   0.000      .168729    .2115323
-age_female_interaction |     -.1587   .0187944    -8.44   0.000     -.195537    -.121863
-                 _cons |   13.49517   .4695431    28.74   0.000     12.57487    14.41547
-----------------------------------------------------------------------------------------
-
-. * Regression (ii)
-. gen age_centered_female_interaction = (age_centered*female)
-
-. regress wage female age_centered age_centered_female_interaction
-
-      Source |       SS           df       MS      Number of obs   =    76,680
--------------+----------------------------------   F(3, 76676)     =    145.84
-       Model |  279161.836         3  93053.9454   Prob > F        =    0.0000
-    Residual |  48924474.4    76,676  638.067641   R-squared       =    0.0057
--------------+----------------------------------   Adj R-squared   =    0.0056
-       Total |  49203636.3    76,679  641.683333   Root MSE        =     25.26
-
--------------------------------------------------------------------------------------------------
-                           wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
---------------------------------+----------------------------------------------------------------
-                         female |  -2.286209   .1923404   -11.89   0.000    -2.663196   -1.909223
-                   age_centered |   .1901307   .0109192    17.41   0.000     .1687291    .2115324
-age_centered_female_interaction |     -.1587   .0187944    -8.44   0.000     -.195537    -.121863
-                          _cons |   21.50575    .112746   190.75   0.000     21.28477    21.72673
--------------------------------------------------------------------------------------------------
-
-. * Regression (iii)
-. gen age_std_1_female_interaction = (age_std_1*female)
-
-. regress wage female age_std_1 age_std_1_female_interaction 
-
-      Source |       SS           df       MS      Number of obs   =    76,680
--------------+----------------------------------   F(3, 76676)     =    145.84
-       Model |  279161.835         3  93053.9451   Prob > F        =    0.0000
-    Residual |  48924474.4    76,676  638.067641   R-squared       =    0.0057
--------------+----------------------------------   Adj R-squared   =    0.0056
-       Total |  49203636.3    76,679  641.683333   Root MSE        =     25.26
-
-----------------------------------------------------------------------------------------------
-                        wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
------------------------------+----------------------------------------------------------------
-                      female |  -2.286209   .1923404   -11.89   0.000    -2.663196   -1.909223
-                   age_std_1 |   1.954165    .112228    17.41   0.000     1.734199    2.174132
-age_std_1_female_interaction |  -1.631121   .1931695    -8.44   0.000    -2.009732   -1.252509
-                       _cons |   21.50575    .112746   190.75   0.000     21.28477    21.72673
-----------------------------------------------------------------------------------------------
-
-. 
-. *** Sample Code From Assignment Modified ***
-. * Regression (i)
-. regress wage female age i.female#c.age
-
-      Source |       SS           df       MS      Number of obs   =    76,680
--------------+----------------------------------   F(3, 76676)     =    145.84
-       Model |  279161.835         3  93053.9451   Prob > F        =    0.0000
-    Residual |  48924474.4    76,676  638.067641   R-squared       =    0.0057
--------------+----------------------------------   Adj R-squared   =    0.0056
-       Total |  49203636.3    76,679  641.683333   Root MSE        =     25.26
-
-------------------------------------------------------------------------------
-        wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
--------------+----------------------------------------------------------------
-      female |   4.400132   .8213666     5.36   0.000     2.790258    6.010006
-         age |   .1901307   .0109192    17.41   0.000      .168729    .2115323
-             |
-female#c.age |
-          1  |     -.1587   .0187944    -8.44   0.000     -.195537    -.121863
-             |
-       _cons |   13.49517   .4695431    28.74   0.000     12.57487    14.41547
-------------------------------------------------------------------------------
-
-. di _b[_cons]
-13.495172
-
-. di _b[female]
-4.400132
-
-. di _b[age]
-.1901307
-
-. di _b[1.female#c.age]
--.15870002
-
-. sum age if e(sample)==1
-
-    Variable |        Obs        Mean    Std. dev.       Min        Max
--------------+---------------------------------------------------------
-         age |     76,680    42.13195    10.27801         25         59
-
-. di r(mean)
-42.131951
-
-. * Calculate coefficients from (ii) using output from (i)
-. local alpha_b = _b[_cons] + _b[age]*r(mean)
-
-. local beta1_b = _b[female] + _b[1.female#c.age]*r(mean)
-
-. di "`alpha_b'"
-21.50574972853178
-
-. di "`beta1_b'"
--2.286209398205582
-
-. * Regression (ii)
-. regress wage female age_centered age_centered_female_interaction
-
-      Source |       SS           df       MS      Number of obs   =    76,680
--------------+----------------------------------   F(3, 76676)     =    145.84
-       Model |  279161.836         3  93053.9454   Prob > F        =    0.0000
-    Residual |  48924474.4    76,676  638.067641   R-squared       =    0.0057
--------------+----------------------------------   Adj R-squared   =    0.0056
-       Total |  49203636.3    76,679  641.683333   Root MSE        =     25.26
-
--------------------------------------------------------------------------------------------------
-                           wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
---------------------------------+----------------------------------------------------------------
-                         female |  -2.286209   .1923404   -11.89   0.000    -2.663196   -1.909223
-                   age_centered |   .1901307   .0109192    17.41   0.000     .1687291    .2115324
-age_centered_female_interaction |     -.1587   .0187944    -8.44   0.000     -.195537    -.121863
-                          _cons |   21.50575    .112746   190.75   0.000     21.28477    21.72673
--------------------------------------------------------------------------------------------------
-
-. assert float(_b[_cons])==float(`alpha_b')
-
-. assert float(_b[female])==float(`beta1_b')
-
-. 
-. *****************
-. *** Question 7 ***
-. *****************
-. gen log_wage = ln(wage)
-(513 missing values generated)
-
-. gen log_exp = ln(exp)
-(4 missing values generated)
-
-. gen exp_squared = exp^2
-
-. 
-. *** regression (i)***
-. regress log_wage schoolyr log_exp
-
-      Source |       SS           df       MS      Number of obs   =    76,163
--------------+----------------------------------   F(2, 76160)     =   3185.35
-       Model |  1953.13075         2  976.565373   Prob > F        =    0.0000
-    Residual |  23349.1325    76,160  .306579997   R-squared       =    0.0772
--------------+----------------------------------   Adj R-squared   =    0.0772
-       Total |  25302.2633    76,162  .332216372   Root MSE        =     .5537
-
-------------------------------------------------------------------------------
-    log_wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
--------------+----------------------------------------------------------------
-    schoolyr |   .0697675   .0009047    77.12   0.000     .0679944    .0715406
-     log_exp |   .1558164   .0036032    43.24   0.000     .1487542    .1628786
-       _cons |   1.475646   .0183176    80.56   0.000     1.439744    1.511549
-------------------------------------------------------------------------------
-
-. 
-. *** regression (ii)***
-. regress log_wage schoolyr exp
-
-      Source |       SS           df       MS      Number of obs   =    76,167
--------------+----------------------------------   F(2, 76164)     =   3196.20
-       Model |  1959.24108         2  979.620542   Prob > F        =    0.0000
-    Residual |  23343.9087    76,164  .306495309   R-squared       =    0.0774
--------------+----------------------------------   Adj R-squared   =    0.0774
-       Total |  25303.1498    76,166  .332210564   Root MSE        =    .55362
-
-------------------------------------------------------------------------------
-    log_wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
--------------+----------------------------------------------------------------
-    schoolyr |   .0699587   .0009053    77.27   0.000     .0681842    .0717331
-         exp |   .0085227    .000196    43.48   0.000     .0081385    .0089069
-       _cons |   1.743112   .0139586   124.88   0.000     1.715753    1.770471
-------------------------------------------------------------------------------
-
-. 
-. *** regression (iii)***
-. regress wage schoolyr log_exp
-
-      Source |       SS           df       MS      Number of obs   =    76,676
--------------+----------------------------------   F(2, 76673)     =    862.29
-       Model |  1082364.27         2  541182.133   Prob > F        =    0.0000
-    Residual |  48120803.7    76,673   627.61081   R-squared       =    0.0220
--------------+----------------------------------   Adj R-squared   =    0.0220
-       Total |  49203167.9    76,675    641.7107   Root MSE        =    25.052
-
-------------------------------------------------------------------------------
-        wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
--------------+----------------------------------------------------------------
-    schoolyr |    1.67303   .0407547    41.05   0.000     1.593151    1.752909
-     log_exp |    3.01849    .162555    18.57   0.000     2.699883    3.337097
-       _cons |  -10.02248   .8258173   -12.14   0.000    -11.64108   -8.403885
-------------------------------------------------------------------------------
-
-. 
-. *** regression (iv)***
-. regress wage schoolyr exp exp_squared
-
-      Source |       SS           df       MS      Number of obs   =    76,680
--------------+----------------------------------   F(3, 76676)     =    576.27
-       Model |  1084933.97         3  361644.657   Prob > F        =    0.0000
-    Residual |  48118702.3    76,676  627.558849   R-squared       =    0.0220
--------------+----------------------------------   Adj R-squared   =    0.0220
-       Total |  49203636.3    76,679  641.683333   Root MSE        =    25.051
-
-------------------------------------------------------------------------------
-        wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
--------------+----------------------------------------------------------------
-    schoolyr |   1.669625   .0409229    40.80   0.000     1.589417    1.749834
-         exp |   .2361324    .040058     5.89   0.000      .157619    .3146458
- exp_squared |  -.0015593   .0008503    -1.83   0.067    -.0032259    .0001073
-       _cons |  -5.376994   .7003872    -7.68   0.000     -6.74975   -4.004239
-------------------------------------------------------------------------------
-
-. 
-. *** going to need these values for ME and elasticity ***
-. mean wage
-
-Mean estimation                         Number of obs = 76,680
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-        wage |   20.67798   .0914786      20.49868    20.85728
---------------------------------------------------------------
-
-. mean exp
-
-Mean estimation                         Number of obs = 76,680
-
---------------------------------------------------------------
-             |       Mean   Std. err.     [95% conf. interval]
--------------+------------------------------------------------
-         exp |   23.19669    .038856      23.12053    23.27284
---------------------------------------------------------------
-
-. 
-. *****************
-. *** Question 8***
-. *****************
-. *** a (i) ***
-. regress wage exp female elem college ma phd
-
-      Source |       SS           df       MS      Number of obs   =    76,680
--------------+----------------------------------   F(6, 76673)     =    403.48
-       Model |  1506026.18         6  251004.363   Prob > F        =    0.0000
-    Residual |  47697610.1    76,673   622.09135   R-squared       =    0.0306
--------------+----------------------------------   Adj R-squared   =    0.0305
-       Total |  49203636.3    76,679  641.683333   Root MSE        =    24.942
-
-------------------------------------------------------------------------------
-        wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
--------------+----------------------------------------------------------------
-         exp |   .1479327   .0086861    17.03   0.000     .1309081    .1649573
-      female |   -2.50866   .1898966   -13.21   0.000    -2.880856   -2.136463
-        elem |  -2.511937   .3180957    -7.90   0.000    -3.135403   -1.888471
-     college |   6.191913   .2211621    28.00   0.000     5.758436    6.625389
-          ma |   18.88559   .4957355    38.10   0.000     17.91396    19.85723
-         phd |   21.23274   2.381297     8.92   0.000     16.56541    25.90007
-       _cons |     16.186   .2439085    66.36   0.000     15.70794    16.66406
-------------------------------------------------------------------------------
-
-. 
-. *** a (ii) ***
-. regress wage female exp ib2.educ_cat5
-
-      Source |       SS           df       MS      Number of obs   =    76,680
--------------+----------------------------------   F(6, 76673)     =    403.48
-       Model |  1506026.18         6  251004.363   Prob > F        =    0.0000
-    Residual |  47697610.1    76,673   622.09135   R-squared       =    0.0306
--------------+----------------------------------   Adj R-squared   =    0.0305
-       Total |  49203636.3    76,679  641.683333   Root MSE        =    24.942
-
------------------------------------------------------------------------------------------------------
-                               wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
-------------------------------------+----------------------------------------------------------------
-                             female |   -2.50866   .1898966   -13.21   0.000    -2.880856   -2.136463
-                                exp |   .1479327   .0086861    17.03   0.000     .1309081    .1649573
-                                    |
-                          educ_cat5 |
-                   Elemtary School  |  -2.511937   .3180957    -7.90   0.000    -3.135403   -1.888471
-                           College  |   6.191913   .2211621    28.00   0.000     5.758436    6.625389
-Masters Degree/Professional Degree  |   18.88559   .4957355    38.10   0.000     17.91396    19.85723
-                               PhD  |   21.23274   2.381297     8.92   0.000     16.56541    25.90007
-                                    |
-                              _cons |     16.186   .2439085    66.36   0.000     15.70794    16.66406
------------------------------------------------------------------------------------------------------
-
-. 
-. *** b (i) ***
-. regress wage exp female elem hs ma phd
-
-      Source |       SS           df       MS      Number of obs   =    76,680
--------------+----------------------------------   F(6, 76673)     =    403.48
-       Model |  1506026.18         6  251004.363   Prob > F        =    0.0000
-    Residual |  47697610.1    76,673   622.09135   R-squared       =    0.0306
--------------+----------------------------------   Adj R-squared   =    0.0305
-       Total |  49203636.3    76,679  641.683333   Root MSE        =    24.942
-
-------------------------------------------------------------------------------
-        wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
--------------+----------------------------------------------------------------
-         exp |   .1479327   .0086861    17.03   0.000     .1309081    .1649573
-      female |   -2.50866   .1898966   -13.21   0.000    -2.880856   -2.136463
-        elem |   -8.70385   .3576128   -24.34   0.000    -9.404769    -8.00293
-          hs |  -6.191913   .2211621   -28.00   0.000    -6.625389   -5.758436
-          ma |   12.69368   .5143864    24.68   0.000     11.68549    13.70188
-         phd |   15.04083   2.385328     6.31   0.000      10.3656    19.71606
-       _cons |   22.37791   .2566581    87.19   0.000     21.87486    22.88096
-------------------------------------------------------------------------------
-
-. 
-. *** b (ii) ***
-. regress wage female exp ib3.educ_cat5
-
-      Source |       SS           df       MS      Number of obs   =    76,680
--------------+----------------------------------   F(6, 76673)     =    403.48
-       Model |  1506026.18         6  251004.363   Prob > F        =    0.0000
-    Residual |  47697610.1    76,673   622.09135   R-squared       =    0.0306
--------------+----------------------------------   Adj R-squared   =    0.0305
-       Total |  49203636.3    76,679  641.683333   Root MSE        =    24.942
-
------------------------------------------------------------------------------------------------------
-                               wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
-------------------------------------+----------------------------------------------------------------
-                             female |   -2.50866   .1898966   -13.21   0.000    -2.880856   -2.136463
-                                exp |   .1479327   .0086861    17.03   0.000     .1309081    .1649573
-                                    |
-                          educ_cat5 |
-                   Elemtary School  |   -8.70385   .3576128   -24.34   0.000    -9.404769    -8.00293
-                       High School  |  -6.191913   .2211621   -28.00   0.000    -6.625389   -5.758436
-Masters Degree/Professional Degree  |   12.69368   .5143864    24.68   0.000     11.68549    13.70188
-                               PhD  |   15.04083   2.385328     6.31   0.000      10.3656    19.71606
-                                    |
-                              _cons |   22.37791   .2566581    87.19   0.000     21.87486    22.88096
------------------------------------------------------------------------------------------------------
-
-. 
-. *****************
-. *** Question 9***
-. *****************
-. gen elem_female_interaction = elem*female
-
-. gen college_female_interaction = college*female
-
-. gen ma_female_interaction = ma*female
-
-. gen phd_female_interaction = phd*female
-
-. 
-. 
-. 
-. regress wage exp exp_squared female elem college ma phd elem_female_interaction college_female_interaction ma_female_interaction phd_female_interaction
-
-      Source |       SS           df       MS      Number of obs   =    76,680
--------------+----------------------------------   F(11, 76668)    =    226.32
-       Model |  1547449.96        11  140677.269   Prob > F        =    0.0000
-    Residual |  47656186.3    76,668   621.59162   R-squared       =    0.0314
--------------+----------------------------------   Adj R-squared   =    0.0313
-       Total |  49203636.3    76,679  641.683333   Root MSE        =    24.932
-
---------------------------------------------------------------------------------------------
-                      wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
----------------------------+----------------------------------------------------------------
-                       exp |   .3634559   .0400819     9.07   0.000     .2848955    .4420162
-               exp_squared |  -.0046751   .0008474    -5.52   0.000     -.006336   -.0030142
-                    female |  -2.577428   .2386941   -10.80   0.000    -3.045267   -2.109589
-                      elem |  -2.408553   .3843259    -6.27   0.000     -3.16183   -1.655276
-                   college |   6.066555    .273326    22.20   0.000     5.530838    6.602273
-                        ma |   19.97012   .6153639    32.45   0.000     18.76401    21.17623
-                       phd |   12.95866   2.902033     4.47   0.000     7.270692    18.64663
-   elem_female_interaction |   .1538939   .6788575     0.23   0.821    -1.176663    1.484451
-college_female_interaction |   .5155862   .4537302     1.14   0.256    -.3737226    1.404895
-     ma_female_interaction |  -2.970391   1.029624    -2.88   0.004     -4.98845   -.9523325
-    phd_female_interaction |   25.29258   5.071905     4.99   0.000     15.35167    35.23349
-                     _cons |   14.23783   .4363699    32.63   0.000     13.38254    15.09311
---------------------------------------------------------------------------------------------
+. *** same thing but now we're gonna make a missing cell ***
+. preserve
+
+. drop if statefip==8 & year==2012
+(68 observations deleted)
+
+. tabulate statefip year, missing
+
+                      |                                                                             census year
+    state (fips code) |      2010       2011       2012       2013       2014       2015       2016       2017       2018       2019       2020       2021       2022       2023       2024 |     Total
+----------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------
+              alabama |        75         66         67         93         77         91         79         76         70         87         66         67         79         85         73 |     1,151 
+               alaska |         5          6          3          7          9          4          3          5          5         11          3          4          8          5          8 |        86 
+              arizona |        69         76         55         65         82         66         73         77         68         86         60         84        100        100         93 |     1,154 
+             arkansas |        36         53         34         51         40         36         55         35         50         31         31         40         52         56         26 |       626 
+           california |       529        595        579        575        558        605        568        608        574        613        507        598        617        549        518 |     8,593 
+             colorado |        61         39          0         55         53         64         43         60         71         77         36         73         64         52         59 |       807 
+          connecticut |        53         44         37         55         46         48         44         49         48         40         44         42         54         50         31 |       685 
+             delaware |         8         10         19         18         19          7          7          8         12         16         10          5         18         10         13 |       180 
+ district of columbia |         3          6          5          3          3          6          2          5          7          6          2          4          4          1          4 |        61 
+              florida |       194        225        207        220        232        210        244        218        224        241        150        218        250        248        266 |     3,347 
+              georgia |       161        145        156        160        159        153        165        187        181        172         96        189        194        184        186 |     2,488 
+               hawaii |        19         17         15         12         12         14          8         16          7         19          7         15         11         13         12 |       197 
+                idaho |        12         14         13         13         15         12         13         21         21         15          8         16         24         22         21 |       240 
+             illinois |       180        232        196        226        230        229        239        208        237        227        187        234        222        238        213 |     3,298 
+              indiana |       147        148        127        153        156        166        157        137        151        175         94        159        153        134        159 |     2,216 
+                 iowa |        56         56         51         61         57         50         48         54         75         70         67         62         48         57         58 |       870 
+               kansas |        52         46         42         32         46         32         43         42         31         43         43         36         42         45         41 |       616 
+             kentucky |        77         61         65         76         80         77         82         83         62         71         66         81         87         78         75 |     1,121 
+            louisiana |        46         45         42         43         42         61         37         27         49         29         19         36         38         37         28 |       579 
+                maine |        11         19         18         11         11         20         14         12         14         18         17         22         20         10         12 |       229 
+             maryland |        78         85         58         63         63         70         74         91         76         66         41         73         74         66         73 |     1,051 
+        massachusetts |       104         92         95        101         91        107         85         82         91        102         72         73        111        106        104 |     1,416 
+             michigan |       158        172        184        170        196        171        181        187        190        165        178        157        192        151        195 |     2,647 
+            minnesota |        84         93         77         80        103         80         96         94         81         87         79         72         80         95         88 |     1,289 
+          mississippi |        38         52         39         31         46         37         39         32         37         50         28         29         44         52         36 |       590 
+             missouri |        90         70         68         87         89         91        109         91         87         88         67        103        100        109         89 |     1,338 
+              montana |         6          5          7          5          5          6          5          5          9          5          5          1          9          8          4 |        85 
+             nebraska |        22         22         29         29         30         33         28         22         32         25         20         22         26         33         16 |       389 
+               nevada |        34         29         34         25         40         36         33         39         44         47         25         41         55         41         58 |       581 
+        new hampshire |        25         29         19         21         24         25         32         16         19         25         21         20         16         25         15 |       332 
+           new jersey |       104        114        126        112        117        135        127        143        137        118         84        128        118        150        142 |     1,855 
+           new mexico |        12         16         21          9         19         14          9         10          9         15          9         16          9         19         21 |       208 
+             new york |       186        182        184        213        196        218        201        188        192        166        138        170        181        175        164 |     2,754 
+       north carolina |       157        136        166        161        167        171        162        153        167        154        103        167        186        153        183 |     2,386 
+         north dakota |        10          7          6         10         10          9          6          4         10          9          6          8          5         12          6 |       118 
+                 ohio |       249        222        217        241        230        257        243        231        272        232        188        243        236        235        225 |     3,521 
+             oklahoma |        49         55         47         34         39         42         56         44         58         55         48         55         58         76         46 |       762 
+               oregon |        57         45         38         56         59         53         60         62         78         63         45         54         69         50         57 |       846 
+         pennsylvania |       208        198        247        226        248        205        227        221        219        219        195        205        212        212        213 |     3,255 
+         rhode island |        16         22         18         26         27         16         19         15         20         21         13         10         22         14         17 |       276 
+       south carolina |        87         93         80         96         88         77         89         67         83         84         67         73         97         97         87 |     1,265 
+         south dakota |         7         13          6         11         12         11         11          8          9         11         11          4         12          8         20 |       154 
+            tennessee |       135        100        111        117        104        153        110        140        141        145        105        103        145        127        147 |     1,883 
+                texas |       331        305        323        425        337        347        388        387        358        392        253        344        399        399        417 |     5,405 
+                 utah |        29         52         40         30         53         46         50         55         48         50         52         41         76         56         50 |       728 
+              vermont |         9          9         18          8          9         12          9          6          3          4         10          4         10          4          6 |       121 
+             virginia |       118        125        122        136        117        120        135        130        117        112         90        132        125        152        107 |     1,838 
+           washington |       104         80         81         78        104         99        113        120         95        104        109         90        115        116         94 |     1,502 
+        west virginia |        16         18         18         12         15         13         13         18         11         15         13         18         20         25         15 |       240 
+            wisconsin |       130        128        141        149        136        149        134        105        148        116        127        114        133        124         94 |     1,928 
+              wyoming |         3          2          3          6          3          4          3          4          9          2          5          5          2          4          7 |        62 
+----------------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------+----------
+                Total |     4,450      4,474      4,354      4,697      4,704      4,758      4,771      4,698      4,807      4,794      3,720      4,560      5,022      4,868      4,692 |    69,369 
+
+. gen samplesize = 1
+
+. collapse (count) samplesize (mean) age, by(statefip year)
+
+. tsset statefip year
+
+Panel variable: statefip (unbalanced)
+ Time variable: year, 2010 to 2024, but with a gap
+         Delta: 1 unit
+
+. *** assert 1 gap ***
+. assert r(gaps) == 1
+
+. restore
 
 . 
 end of do-file
 
-. gen male = 1 - female
+. do "/home/mark/Desktop/Stata Projects/ECONOMETRICS1/econ5813pa3.do"
 
-. regress wage female
-
-      Source |       SS           df       MS      Number of obs   =    76,680
--------------+----------------------------------   F(1, 76678)     =    129.58
-       Model |  83010.1401         1  83010.1401   Prob > F        =    0.0000
-    Residual |  49120626.1    76,678   640.60912   R-squared       =    0.0017
--------------+----------------------------------   Adj R-squared   =    0.0017
-       Total |  49203636.3    76,679  641.683333   Root MSE        =     25.31
-
-------------------------------------------------------------------------------
-        wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
--------------+----------------------------------------------------------------
-      female |  -2.189537   .1923461   -11.38   0.000    -2.566535    -1.81254
-       _cons |   21.43221    .112891   189.85   0.000     21.21095    21.65348
-------------------------------------------------------------------------------
-
-. regres wage male
-
-      Source |       SS           df       MS      Number of obs   =    76,680
--------------+----------------------------------   F(1, 76678)     =    129.58
-       Model |  83010.1401         1  83010.1401   Prob > F        =    0.0000
-    Residual |  49120626.1    76,678   640.60912   R-squared       =    0.0017
--------------+----------------------------------   Adj R-squared   =    0.0017
-       Total |  49203636.3    76,679  641.683333   Root MSE        =     25.31
-
-------------------------------------------------------------------------------
-        wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
--------------+----------------------------------------------------------------
-        male |   2.189537   .1923461    11.38   0.000      1.81254    2.566535
-       _cons |   19.24267   .1557326   123.56   0.000     18.93744    19.54791
-------------------------------------------------------------------------------
-
-. gen female_squared = female^2
-
-. regress female female_squared age
-
-      Source |       SS           df       MS      Number of obs   =    76,680
--------------+----------------------------------   F(2, 76677)     =         .
-       Model |  17315.1555         2  8657.57775   Prob > F        =         .
-    Residual |           0    76,677           0   R-squared       =    1.0000
--------------+----------------------------------   Adj R-squared   =    1.0000
-       Total |  17315.1555    76,679  .225813528   Root MSE        =         0
-
---------------------------------------------------------------------------------
-        female | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
----------------+----------------------------------------------------------------
-female_squared |          1          .        .       .            .           .
-           age |   3.13e-19          .        .       .            .           .
-         _cons |          0  (omitted)
---------------------------------------------------------------------------------
-
-. regress ln(female) age
-variable ln not found
-r(111);
-
-. gen ln_female = ln(female)
-(50,266 missing values generated)
-
-. regress ln_female age
-
-      Source |       SS           df       MS      Number of obs   =    26,414
--------------+----------------------------------   F(1, 26412)     =         .
-       Model |           0         1           0   Prob > F        =         .
-    Residual |           0    26,412           0   R-squared       =         .
--------------+----------------------------------   Adj R-squared   =         .
-       Total |           0    26,413           0   Root MSE        =         0
-
-------------------------------------------------------------------------------
-   ln_female | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
--------------+----------------------------------------------------------------
-         age |          0  (omitted)
-       _cons |          0  (omitted)
-------------------------------------------------------------------------------
-
-. gen ln_age = ln(age)
-
-. gen ln_age_squared = ln(age^2)
-
-. regress female ln_age ln_age_squared
-note: ln_age omitted because of collinearity.
-
-      Source |       SS           df       MS      Number of obs   =    76,680
--------------+----------------------------------   F(1, 76678)     =    214.15
-       Model |  48.2233859         1  48.2233859   Prob > F        =    0.0000
-    Residual |  17266.9321    76,678  .225187565   R-squared       =    0.0028
--------------+----------------------------------   Adj R-squared   =    0.0028
-       Total |  17315.1555    76,679  .225813528   Root MSE        =    .47454
-
---------------------------------------------------------------------------------
-        female | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
----------------+----------------------------------------------------------------
-        ln_age |          0  (omitted)
-ln_age_squared |   .0490314   .0033506    14.63   0.000     .0424643    .0555985
-         _cons |  -.0192626   .0249147    -0.77   0.439    -.0680954    .0295701
---------------------------------------------------------------------------------
-
-. regress wage female female_squared age
-note: female_squared omitted because of collinearity.
-
-      Source |       SS           df       MS      Number of obs   =    76,680
--------------+----------------------------------   F(2, 76677)     =    182.94
-       Model |   233667.04         2   116833.52   Prob > F        =    0.0000
-    Residual |  48969969.2    76,677   638.65265   R-squared       =    0.0047
--------------+----------------------------------   Adj R-squared   =    0.0047
-       Total |  49203636.3    76,679  641.683333   Root MSE        =    25.272
-
---------------------------------------------------------------------------------
-          wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
----------------+----------------------------------------------------------------
-        female |  -2.342872   .1923115   -12.18   0.000    -2.719801   -1.965942
-female_squared |          0  (omitted)
-           age |    .136563   .0088914    15.36   0.000     .1191359    .1539902
-         _cons |   15.73136   .3879117    40.55   0.000     14.97106    16.49167
---------------------------------------------------------------------------------
-
-. regress wage ln_female age
-note: ln_female omitted because of collinearity.
-
-      Source |       SS           df       MS      Number of obs   =    26,414
--------------+----------------------------------   F(1, 26412)     =      4.01
-       Model |  2693.74104         1  2693.74104   Prob > F        =    0.0452
-    Residual |  17737698.9    26,412  671.577271   R-squared       =    0.0002
--------------+----------------------------------   Adj R-squared   =    0.0001
-       Total |  17740392.6    26,413   671.65383   Root MSE        =    25.915
-
-------------------------------------------------------------------------------
-        wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
--------------+----------------------------------------------------------------
-   ln_female |          0  (omitted)
-         age |   .0314307   .0156936     2.00   0.045     .0006703    .0621911
-       _cons |    17.8953    .691393    25.88   0.000     16.54014    19.25047
-------------------------------------------------------------------------------
-
-. regress wage female ln_age ln_age_squared
-note: ln_age omitted because of collinearity.
-
-      Source |       SS           df       MS      Number of obs   =    76,680
--------------+----------------------------------   F(2, 76677)     =    190.98
-       Model |  243888.195         2  121944.097   Prob > F        =    0.0000
-    Residual |  48959748.1    76,677  638.519348   R-squared       =    0.0050
--------------+----------------------------------   Adj R-squared   =    0.0049
-       Total |  49203636.3    76,679  641.683333   Root MSE        =    25.269
-
---------------------------------------------------------------------------------
-          wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
----------------+----------------------------------------------------------------
-        female |  -2.350623   .1923001   -12.22   0.000     -2.72753   -1.973716
-        ln_age |          0  (omitted)
-ln_age_squared |   2.835957   .1786645    15.87   0.000     2.485775    3.186138
-         _cons |   .4495263   1.326699     0.34   0.735    -2.150798     3.04985
---------------------------------------------------------------------------------
-
-. regress wage schoolyr exp age
-note: age omitted because of collinearity.
-
-      Source |       SS           df       MS      Number of obs   =    76,680
--------------+----------------------------------   F(2, 76677)     =    862.70
-       Model |  1082823.56         2  541411.781   Prob > F        =    0.0000
-    Residual |  48120812.7    76,677  627.578188   R-squared       =    0.0220
--------------+----------------------------------   Adj R-squared   =    0.0220
-       Total |  49203636.3    76,679  641.683333   Root MSE        =    25.052
-
-------------------------------------------------------------------------------
-        wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
--------------+----------------------------------------------------------------
-    schoolyr |    1.67566    .040791    41.08   0.000      1.59571     1.75561
-         exp |   .1644863   .0088445    18.60   0.000     .1471511    .1818215
-         age |          0  (omitted)
-       _cons |  -4.812663   .6291687    -7.65   0.000    -6.045831   -3.579496
-------------------------------------------------------------------------------
-
-. gen ln_schoolyr = ln(schoolyr)
-
-. regress wage ln_schoolyr
-
-      Source |       SS           df       MS      Number of obs   =    76,680
--------------+----------------------------------   F(1, 76678)     =    634.12
-       Model |  403573.047         1  403573.047   Prob > F        =    0.0000
-    Residual |  48800063.2    76,678  636.428483   R-squared       =    0.0082
--------------+----------------------------------   Adj R-squared   =    0.0082
-       Total |  49203636.3    76,679  641.683333   Root MSE        =    25.228
-
-------------------------------------------------------------------------------
-        wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
--------------+----------------------------------------------------------------
- ln_schoolyr |   9.026431    .358451    25.18   0.000     8.323869    9.728993
-       _cons |   -2.20988   .9134603    -2.42   0.016    -4.000258   -.4195026
-------------------------------------------------------------------------------
-
-. twoway lfitci wage ln_schoolyr
-
-. regress wage ln_schoolyr
-
-      Source |       SS           df       MS      Number of obs   =    76,680
--------------+----------------------------------   F(1, 76678)     =    634.12
-       Model |  403573.047         1  403573.047   Prob > F        =    0.0000
-    Residual |  48800063.2    76,678  636.428483   R-squared       =    0.0082
--------------+----------------------------------   Adj R-squared   =    0.0082
-       Total |  49203636.3    76,679  641.683333   Root MSE        =    25.228
-
-------------------------------------------------------------------------------
-        wage | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
--------------+----------------------------------------------------------------
- ln_schoolyr |   9.026431    .358451    25.18   0.000     8.323869    9.728993
-       _cons |   -2.20988   .9134603    -2.42   0.016    -4.000258   -.4195026
-------------------------------------------------------------------------------
-
-. 
-. predict wage_hat
-variable wage_hat already defined
-r(110);
-
-. 
-. twoway (scatter wage_hat schoolyr) (line wage_hat schoolyr, sort), ///
-option / not allowed
-r(198);
-
-. 
-.     xtitle("Years of Schooling") ytitle("Fitted Wage")
-command xtitle is unrecognized
-r(199);
-
-. drop wage_hat
-
-. 
-. predict wage_hat
-(option xb assumed; fitted values)
-
-. twoway (scatter wage_hat schoolyr) (line wage_hat schoolyr, sort), ///
-option / not allowed
-r(198);
-
-. 
-.     xtitle("Years of Schooling") ytitle("Fitted Wage")
-command xtitle is unrecognized
-r(199);
-
-. twoway (scatter wage_hat schoolyr) (line wage_hat schoolyr, sort)
-
-. do "/home/mark/Desktop/Stata Projects/ECONOMETRICS1/econ5812ps4.do"
-
-. *** econ5813ps4.do ***
+. *** econ5813pa3.do ***
 . *** ------------------------------- ***
 . *** Created by Mark Steininger ***
 . ***************************************
 . ********************************************************
 . *** This program creates variables and estimates ***
-. *** regressions for ECON 5813 Project Assignment #2 ***
+. *** regressions for ECON 5813 Project Assignment #3 ***
 . ********************************************************
 . **************************
 . *** Begin the log file ***
